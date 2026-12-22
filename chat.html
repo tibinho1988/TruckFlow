@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruckFlow Chat</title>
+    <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+
+    <div id="loginScreen" class="login-screen">
+        <form id="loginForm" class="login-box">
+            <h1>TruckFlow Chat</h1>
+            <p>Bejelentkezés a chat használatához</p>
+
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="E-mail cím"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Jelszó"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Bejelentkezés</button>
+            <div id="loginError" class="error-message"></div>
+        </form>
+    </div>
+
+    <div id="chatApp" class="chat-app hidden">
+
+        <header class="topbar">
+            <div class="topbar-title">
+                <span class="online-indicator"></span>
+                <h2>TruckFlow Chat</h2>
+            </div>
+
+            <div class="topbar-user">
+                <span id="currentUser"></span>
+                <span id="adminLabel" class="admin-label hidden">ADMIN</span>
+                <button id="logoutBtn" class="logout-btn">Kilépés</button>
+            </div>
+        </header>
+
+        <main class="main-layout">
+
+            <aside class="sidebar">
+
+                <div class="sidebar-heading">
+                    <h3>Chat szobák</h3>
+                    <button id="addRoomBtn" class="admin-button hidden" title="Új szoba">+</button>
+                </div>
+
+                <div id="roomList" class="room-list">
+                    <div class="empty-message">Szobák betöltése...</div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <button id="clearHistoryBtn" class="clear-button hidden">
+                        ChatHistoryClear
+                    </button>
+                </div>
+
+            </aside>
+
+            <section class="chat-panel">
+
+                <div class="chat-heading">
+                    <div>
+                        <h3 id="activeRoomName">Válassz egy szobát</h3>
+                        <span id="roomInfo">TruckFlow Chat</span>
+                    </div>
+
+                    <button id="deleteRoomBtn" class="delete-room-btn hidden">
+                        Szoba törlése
+                    </button>
+                </div>
+
+                <div id="messages" class="messages">
+                    <div class="welcome-message">
+                        <h2>Üdvözöl a TruckFlow Chat!</h2>
+                        <p>Válassz egy szobát a beszélgetés megkezdéséhez.</p>
+                    </div>
+                </div>
+
+                <form id="messageForm" class="message-form">
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Írd ide az üzeneted..."
+                        maxlength="2000"
+                        autocomplete="off"
+                        disabled
+                    >
+                    <button type="submit" id="sendBtn" disabled>Küldés</button>
+                </form>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script src="chat-firebase.js"></script>
+    <script src="chat.js"></script>
+
+</body>
+</html>
