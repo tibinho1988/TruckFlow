@@ -7,6 +7,7 @@ var adminPassword = "aaa";
 var firebaseConfig = {
     apiKey: "AIzaSyB4wIUpERNWb2dJkyeSSKcLhCOFFleCprA",
     authDomain: "truckflow-webapp.firebaseapp.com",
+	databaseURL: "https://truckflow-webapp-default-rtdb.firebaseio.com",
     projectId: "truckflow-webapp",
     storageBucket: "truckflow-webapp.appspot.com",
     messagingSenderId: "513950754358",
@@ -15,7 +16,12 @@ var firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+
+var auth = firebase.auth();
+window.auth = auth;
+
 var db = firebase.database();
+window.db = db;
 
 var cachedAssignments = [];
 var cachedHistory = [];

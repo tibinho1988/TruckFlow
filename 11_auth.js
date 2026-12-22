@@ -1,6 +1,8 @@
+
 /* ============================================================
    BEJELENTKEZÉS (Firebase Authentication)
-   Az app csak sikeres bejelentkezés után indul el.
+   Minden oldalmegnyitáskor új belépés szükséges.
+   NONE = nincs tartós munkamenet.
    ============================================================ */
 
 (function () {
@@ -8,6 +10,7 @@
 
     var auth = firebase.auth();
     var appStarted = false;
+    var authReady = false;
 
     var overlay = document.createElement("div");
     overlay.style.cssText =
@@ -28,21 +31,30 @@
     var form = overlay.querySelector("form");
     var message = overlay.querySelector(".assignment-message");
 
+    /* BEJELENTKEZÉS */
+
     form.addEventListener("submit", function (event) {
         event.preventDefault();
+
+        if (!authReady) return;
+
         message.textContent = "";
 
-auth.signInWithEmailAndPassword(form.email.value.trim(), form.password.value)
-    .catch(function (error) {
+        auth.signInWithEmailAndPassword(
+            form.email.value.trim(),
+            form.password.value
+        ).catch(function (error) {
 
-        console.error("Bejelentkezési hiba:", error);
+            console.error("Bejelentkezési hiba:", error);
 
-        message.textContent =
-            "Hibakód: " + error.code + "\n" +
-            "Üzenet: " + error.message;
+            message.textContent =
+                "Hibakód: " + error.code + "\n" +
+                "Üzenet: " + error.message;
 
+        });
     });
-    });
+
+    /* KIJELENTKEZÉS GOMB */
 
     function AddLogoutButton() {
         var actions = document.querySelector(".header-actions");
@@ -52,31 +64,64 @@ auth.signInWithEmailAndPassword(form.email.value.trim(), form.password.value)
         button.type = "button";
         button.className = "header-btn";
         button.textContent = "Kijelentkezés";
+
         button.onclick = function () {
             auth.signOut();
         };
+
         actions.appendChild(button);
     }
 
-    auth.onAuthStateChanged(function (user) {
-        if (user) {
-            overlay.style.display = "none";
+    /* FELHASZNÁLÓ */
 
-            if (!appStarted) {
-                appStarted = true;
-                AddLogoutButton();
-                StartApp();
-            }
-        } else if (appStarted) {
-            /* Kijelentkezés után újratöltünk, hogy ne maradjon adat a képernyőn. */
-            location.reload();
-        } else {
-            overlay.style.display = "flex";
-        }
-    });
-
-    /* A naplóba a bejelentkezett felhasználó kerül. */
     window.GetCurrentUser = function () {
-        return auth.currentUser ? auth.currentUser.email : "Ismeretlen";
+        return auth.currentUser
+            ? auth.currentUser.email
+            : "Ismeretlen";
     };
+
+    /* INDÍTÁS */
+
+    auth.setPersistence(firebase.auth.Auth.Persistence.NONE)
+
+        .then(function () {
+
+            /* Korábbi elmentett munkamenet törlése. */
+            return auth.signOut();
+
+        })
+        .then(function () {
+
+            authReady = true;
+
+            auth.onAuthStateChanged(function (user) {
+
+                if (user) {
+
+                    overlay.style.display = "none";
+
+                    if (!appStarted) {
+                        appStarted = true;
+                        AddLogoutButton();
+                        StartApp();
+                    }
+
+                } else {
+
+                    overlay.style.display = "flex";
+
+                }
+
+            });
+
+        })
+        .catch(function (error) {
+
+            console.error("Authentication inicializálási hiba:", error);
+
+            message.textContent =
+                "Firebase hiba: " + error.message;
+
+        });
+
 })();
