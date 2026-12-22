@@ -83,6 +83,20 @@
     /* INDÍTÁS */
 
     auth.setPersistence(firebase.auth.Auth.Persistence.NONE)
+.then(function () {
+
+    console.log("AUTH: NONE persistence beállítva.");
+
+    return auth.signOut();
+
+})
+.then(function () {
+
+    console.log("AUTH: kijelentkeztetés megtörtént.");
+    console.log("AUTH USER:", auth.currentUser);
+
+    authReady = true;
+
 
         .then(function () {
 
