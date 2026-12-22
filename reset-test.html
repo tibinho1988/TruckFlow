@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruckFlow - Password Reset Test</title>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1f2937;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 380px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #1f2937;
+        }
+
+        input, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input {
+            border: 1px solid #ccc;
+        }
+
+        button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #result {
+            margin-top: 18px;
+            padding: 12px;
+            background: #f3f4f6;
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        .success {
+            color: #15803d;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        #resetForm {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>TruckFlow</h2>
+    <p>Firebase jelszó-visszaállítás diagnosztika</p>
+
+    <div id="status">Ellenőrzés folyamatban...</div>
+
+    <div id="resetForm">
+
+        <input
+            type="password"
+            id="newPassword"
+            placeholder="Új jelszó"
+            autocomplete="new-password"
+        >
+
+        <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Új jelszó ismét"
+            autocomplete="new-password"
+        >
+
+        <button id="resetButton">
+            Jelszó módosítása
+        </button>
+
+    </div>
+
+    <div id="result">Várakozás...</div>
+
+</div>
+
+<script>
+
+/* ============================================================
+   FIREBASE CONFIG
+   ============================================================ */
+
+var firebaseConfig = {
+    apiKey: "AIzaSyB4wIUpERNWb2dJkyeSSKcLhCOFFleCprA",
+    authDomain: "truckflow-webapp.firebaseapp.com",
+    databaseURL: "https://truckflow-webapp-default-rtdb.firebaseio.com",
+    projectId: "truckflow-webapp",
+    storageBucket: "truckflow-webapp.firebasestorage.app",
+    messagingSenderId: "513950754358",
+    appId: "1:513950754358:web:787114a6f038a7567a9a97"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+var auth = firebase.auth();
+
+/* ============================================================
+   ELEMENTS
+   ============================================================ */
+
+var statusElement = document.getElementById("status");
+var resultElement = document.getElementById("result");
+var resetForm = document.getElementById("resetForm");
+
+/* ============================================================
+   ERROR HANDLING
+   ============================================================ */
+
+function ShowError(title, error) {
+
+    console.error(title, error);
+
+    statusElement.textContent = title;
+
+    resultElement.className = "error";
+
+    resultElement.textContent =
+        "HIBA:\n" +
+        "Code: " + (error.code || "Nincs") + "\n" +
+        "Message: " + (error.message || error);
+
+}
+
+/* ============================================================
+   READ URL PARAMETERS
+   ============================================================ */
+
+var params = new URLSearchParams(window.location.search);
+
+var mode = params.get("mode");
+var actionCode = params.get("oobCode");
+
+resultElement.textContent =
+    "MODE: " + mode + "\n" +
+    "OOB CODE: " + (actionCode ? "Megtalálható" : "Hiányzik");
+
+/* ============================================================
+   VERIFY PASSWORD RESET CODE
+   ============================================================ */
+
+async function CheckResetCode() {
+
+    try {
+
+        if (!actionCode) {
+            throw new Error("Az URL nem tartalmaz oobCode értéket.");
+        }
+
+        if (mode !== "resetPassword") {
+            throw new Error("Nem jelszó-visszaállító művelet.");
+        }
+
+        var email = await auth.verifyPasswordResetCode(actionCode);
+
+        statusElement.textContent =
+            "A visszaállító link ÉRVÉNYES!";
+
+        statusElement.className = "success";
+
+        resultElement.className = "success";
+
+        resultElement.textContent =
+            "Firebase ellenőrzés sikeres.\n\n" +
+            "Felhasználó: " + email + "\n\n" +
+            "A jelszó módosítható.";
+
+        resetForm.style.display = "block";
+
+    }
+    catch (error) {
+
+        ShowError("A visszaállító link ellenőrzése sikertelen!", error);
+
+    }
+
+}
+
+/* ============================================================
+   CHANGE PASSWORD
+   ============================================================ */
+
+document.getElementById("resetButton").addEventListener("click", async function () {
+
+    var password = document.getElementById("newPassword").value;
+    var confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (!password || password.length < 6) {
+        alert("A jelszó legalább 6 karakter legyen!");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        alert("A két jelszó nem egyezik!");
+        return;
+    }
+
+    try {
+
+        await auth.confirmPasswordReset(actionCode, password);
+
+        statusElement.textContent =
+            "A JELSZÓ SIKERESEN MÓDOSÍTVA!";
+
+        statusElement.className = "success";
+
+        resultElement.className = "success";
+
+        resultElement.textContent =
+            "Firebase confirmPasswordReset: SUCCESS\n\n" +
+            "A jelszó megváltozott.\n" +
+            "Most már bejelentkezhetsz a TruckFlow alkalmazásba.";
+
+        resetForm.style.display = "none";
+
+    }
+    catch (error) {
+
+        ShowError("A jelszó módosítása sikertelen!", error);
+
+    }
+
+});
+
+/* ============================================================
+   START
+   ============================================================ */
+
+CheckResetCode();
+
+</script>
+
+</body>
+</html>
