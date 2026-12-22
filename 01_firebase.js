@@ -5,7 +5,7 @@
 var adminPassword = "aaa";
 
 var firebaseConfig = {
-    apiKey: "AIzaSyB4wIUpERNWb2dJkyESSKcLhCOFFleCprA",
+    apiKey: "AIzaSyB4wIUpERNWb2dJkyeSSKcLhCOFFleCprA",
     authDomain: "truckflow-webapp.firebaseapp.com",
     projectId: "truckflow-webapp",
     storageBucket: "truckflow-webapp.appspot.com",
