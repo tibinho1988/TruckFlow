@@ -1,0 +1,51 @@
+﻿TRUCKFLOW - REALTIME ADATOK
+========================================
+
+RowId | Ramp | Tárhely | Kamion/Útvonal | RouteType | PlateNumber | GateTime | Muvelet | Comment | ArrivedTime | LeftTime
+---------------------------------------------------------------------------------------------------------------
+D-31 ; - ; Attar ; ManiFest-Belföld ; - ; - ; Leszedés ; Raklapokat hozott ; 20:54 ; 20:55
+X-22 ; - ; City fix auto ; CITY FIX ; - ; - ; Felpakolás ; City fux rampa ; 20:45 ; 20:47
+D-25 ; - ; City auto ; CITY FIX ; - ; - ; Felpakolás ; Cizy fix rampa ; 20:46 ; 20:47
+D-25 ; - ; City auto ; CITY FIX ; - ; - ; Felpakolás ; - ; 20:28 ; 20:46
+D-23 ; - ; City fix ; CITY FIX ; - ; - ; Felpakolás ; City fix rampa ; 20:46 ; 20:46
+X-22 ; - ; City fix auto ; CITY-Belföld ; - ; - ; Felpakolás ; City fux rampa ; 20:45 ; 20:45
+D-37 ; - ; Esti Roman ; Other ; - ; - ; Felpakolás ; Temesvar ures kontener visz ; 14:47 ; 20:37
+X-14 ; - ; City autk ; CITY FIX ; - ; - ; Felpakolás ; City fix rampa ; 20:33 ; 20:33
+X-16 ; - ; City auto ; CITY FIX ; - ; - ; Felpakolás ; City fix auto ; 15:25 ; 20:29
+D-08 ; - ; RO Imp Kont1 ; ManiFest-Külföld ; - ; - ; Leszedés ; Import -> Kolozsvar Export ; 20:25 ; 20:25
+D-07 ; - ; Ro Imp ; ManiFest-Külföld ; - ; - ; Leszedés ; Import -> Nagyvarad Export ; 20:24 ; 20:25
+D-08 ; - ; Temesvar ; ManiFest-Külföld ; - ; - ; Leszedés ; Import -> Kolozsvar Export ; 20:24 ; 20:25
+D-07 ; - ; Ro Imp ; ManiFest-Külföld ; - ; - ; Leszedés ; Import ->Nagyvarad Export ; 20:22 ; 20:24
+D-08 ; - ; Temesvar ; ManiFest-Külföld ; - ; - ; Leszedés ; Import -> Kolozsvar ; 20:23 ; 20:24
+D-08 ; - ; Temesvar ; ManiFest-Külföld ; - ; - ; Leszedés ; Kolozsvar ; 20:22 ; 20:23
+XD-02 ; - ; GroupSenec ; ManiFest-Külföld ; - ; - ; Leszedés ; GroupSenec2 ; 19:27 ; 20:20
+D-30 ; - ; Verona ; ManiFest-Külföld ; - ; - ; Leszedés ; Viszi Verona es SI HR ; 19:36 ; 19:38
+D-32 ; - ; Verona ; ManiFest-Külföld ; - ; - ; Leszedés ; - ; 19:36 ; 19:36
+X-20 ; - ; RS szerb ; ManiFest-Külföld ; - ; - ; Felpakolás ; RS szerb kamion ; 15:02 ; 19:27
+D-33 ; - ; Verona ; ManiFest-Külföld ; - ; - ; Felpakolás ; Olasz Kontener ; 14:48 ; 19:14
+D-34 ; - ; Roman ures kontener ; ManiFest-Külföld ; - ; - ; Felpakolás ; Roman ures kontener ; 16:29 ; 19:13
+X-04 ; - ; Henkel Import ; Other ; - ; - ; Leszedés ; CL import X1 rampa ; 18:46 ; 18:46
+X-23 ; - ; Wroclaw2 ; ManiFest-Külföld ; - ; - ; Leszedés ; Wroclaw2 leszedés Imp Elorakos ; 18:25 ; 18:42
+X-25 ; - ; Sosi1 Export ; ManiFest-Külföld ; - ; - ; Felpakolás ; Sosi Imp, 2kon -> Sosi1 Exp ; 18:33 ; 18:34
+X-29 ; - ; Sosi1 Export ; ManiFest-Külföld ; - ; - ; Felpakolás ; Sosi Import -> Sosi1 Export ; 18:33 ; 18:34
+X-29 ; - ; Sosi1 Export ; ManiFest-Külföld ; - ; - ; Felpakolás ; Sosi1 Export 2 kont, +1 kont ; 17:01 ; 18:33
+X-25 ; - ; Sosi1 Export ; ManiFest-Külföld ; - ; - ; Felpakolás ; Sosi1 Export -> Sosi Imp, 2kon ; 18:32 ; 18:33
+X-25 ; - ; Sosi1 Export ; ManiFest-Külföld ; - ; - ; Felpakolás ; Sosi1 Export 2 konténer Import ; 18:31 ; 18:32
+X-25 ; - ; Sosi1 ; ManiFest-Külföld ; - ; - ; Felpakolás ; Sosi1 Export 2 konténer Import ; 18:30 ; 18:31
+X-25 ; - ; Sosi1 ; ManiFest-Külföld ; - ; - ; Felpakolás ; Sosi1 Export ; 18:30 ; 18:30
+X-25 ; - ; Sosi1 ; ManiFest-Külföld ; - ; - ; Felpakolás ; - ; 18:30 ; 18:30
+X-23 ; - ; Wroclaw2 ; ManiFest-Külföld ; - ; - ; Leszedés ; Wroclaw2 leszedés Import ; 17:24 ; 18:25
+X-32 ; - ; Hami2 ; ManiFest-Belföld ; - ; - ; Leszedés ; Hami2 ; 18:00 ; 18:00
+X-32 ; - ; Hami2 ; ManiFest-Külföld ; - ; - ; Leszedés ; Hami2 ; 18:00 ; 18:00
+X-06 ; - ; Senec Export ; ManiFest-Külföld ; - ; - ; Felpakolás ; Krakkko/Senec Diversy ; 16:57 ; 16:57
+X-06 ; - ; Krakko/Senec Export ; ManiFest-Külföld ; - ; - ; Felpakolás ; Krakkko/Senec Diversy ; 16:56 ; 16:57
+X-06 ; - ; Krakko/Senec Export ; ManiFest-Külföld ; - ; - ; Felpakolás ; Krakkko/Senec ; 15:55 ; 16:56
+X-27 ; - ; Export beszallitas ; ManiFest-Külföld ; - ; - ; Leszedés ; Serult aru, zsak SB3682 ; 16:55 ; 16:55
+X-16 ; - ; City fix ; CITY FIX ; - ; - ; Felpakolás ; City fix auto ; 15:24 ; 15:25
+X-33 ; - ; Elorakos ; DEPO-Külföld ; - ; - ; Felpakolás ; Elorakos auto ; 14:55 ; 15:02
+D-14 ; - ; Roky1 ; ManiFest-Külföld ; - ; - ; Felpakolás ; Roky1 kontener ; 14:51 ; 14:53
+D-13 ; - ; Roky1 ; ManiFest-Külföld ; - ; - ; Felpakolás ; Roky1 kontenrr ; 14:52 ; 14:53
+X-32 ; - ; Brno kontener ; ManiFest-Külföld ; - ; - ; Felpakolás ; Brno kontener1 ; 14:52 ; 14:53
+X-26 ; - ; Brno kontener ; ManiFest-Külföld ; - ; - ; Felpakolás ; Brno kontener2 ; 14:53 ; 14:53
+D-31 ; - ; Szloven ; DEPO-Külföld ; - ; - ; Felpakolás ; Szloven kontener ; 14:48 ; 14:51
+D-33 ; - ; Verona ; ManiFest-Külföld ; - ; - ; Felpakolás ; Kontener ; 14:47 ; 14:48

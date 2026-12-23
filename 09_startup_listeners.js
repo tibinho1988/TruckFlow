@@ -2,7 +2,7 @@
    INDULÁS
    ============================================================ */
 
-function StartApp() {
+window.onload = function() {
     SetupModalRampRouteType();
     SetupModals();
 	SetupCityFixCarSetButton();
@@ -201,4 +201,4 @@ function StartApp() {
             refreshBtn.disabled = false;
         }
     };
-}
+};

@@ -1,656 +1,659 @@
 
-(function () {
-    "use strict";
+/* =========================================
+   TRUCKFLOW CHAT - MAIN JAVASCRIPT
+   ========================================= */
 
-    var auth = window.chatAuth;
-    var db = window.chatDB;
+function initChat() {
 
-    var roomsRef = db.ref(window.CHAT_ROOMS_PATH);
-    var messagesRef = db.ref(window.CHAT_MESSAGES_PATH);
+    // Ne induljon el kétszer.
+    if (window.truckFlowChatInitialized) return;
+    window.truckFlowChatInitialized = true;
 
-    var currentUser = null;
-    var isAdmin = false;
-    var activeRoomId = null;
+    // A chatDb közvetlenül a /chat ágra mutat!
+    const db = window.chatDb || null;
 
-    var roomsCache = {};
-    var roomListener = null;
-    var messageListener = null;
+    let currentRoom = "general";
+    let messageListener = null;
+    let roomsListener = null;
+    let messagesQuery = null;
+    let roomsRef = null;
 
-    var loginScreen = document.getElementById("loginScreen");
-    var loginForm = document.getElementById("loginForm");
-    var loginError = document.getElementById("loginError");
+    const roomList = document.getElementById("roomList");
+    const messageContainer = document.getElementById("messageContainer");
+    const messageInput = document.getElementById("messageInput");
+    const sendMessageBtn = document.getElementById("sendMessageBtn");
+    const characterCounter = document.getElementById("characterCounter");
 
-    var chatApp = document.getElementById("chatApp");
-    var currentUserLabel = document.getElementById("currentUser");
-    var adminLabel = document.getElementById("adminLabel");
+    const roomModal = document.getElementById("roomModal");
+    const newRoomName = document.getElementById("newRoomName");
+    const newRoomDescription = document.getElementById("newRoomDescription");
 
-    var roomList = document.getElementById("roomList");
-    var addRoomBtn = document.getElementById("addRoomBtn");
-    var clearHistoryBtn = document.getElementById("clearHistoryBtn");
-    var deleteRoomBtn = document.getElementById("deleteRoomBtn");
+    const currentRoomName = document.getElementById("currentRoomName");
+    const roomDescription = document.getElementById("roomDescription");
 
-    var activeRoomName = document.getElementById("activeRoomName");
-    var roomInfo = document.getElementById("roomInfo");
+const addRoomBtn = document.getElementById("addRoomBtn");
+const createRoomBtn = document.getElementById("createRoomBtn");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
-    var messagesContainer = document.getElementById("messages");
-    var messageForm = document.getElementById("messageForm");
-    var messageInput = document.getElementById("messageInput");
-    var sendBtn = document.getElementById("sendBtn");
+    const userName = window.chatUserName || "Vendég";
+    const currentUser = window.chatCurrentUser || null;
 
-    var logoutBtn = document.getElementById("logoutBtn");
+    // ADMIN JOGOSULTSÁG
+    const isAdmin = window.chatIsAdmin === true;
 
+    // =====================================
+    // DATABASE ELLENŐRZÉS
+    // =====================================
 
-    // --------------------------------------------------
-    // AUTHENTICATION
-    // --------------------------------------------------
+    if (!db || typeof db.child !== "function") {
+        console.error(
+            "TruckFlow Chat: Hibás Firebase kapcsolat!",
+            db
+        );
+    }
 
-    loginForm.addEventListener("submit", function (event) {
+    // =====================================
+    // ADATBÁZIS ÚTVONALAK
+    // =====================================
 
-        event.preventDefault();
+    function getRoomsRef() {
+        return db.child("rooms");
+    }
 
-        loginError.textContent = "";
+    function getMessagesRef(roomId) {
+        return db.child("messages").child(roomId);
+    }
 
-        var email = document.getElementById("loginEmail").value.trim();
-        var password = document.getElementById("loginPassword").value;
+// =====================================
+// ADMIN GOMB - IDEIGLENES MEGJELENÍTÉS
+// =====================================
 
-        auth.signInWithEmailAndPassword(email, password)
-            .catch(function (error) {
+if (addRoomBtn) {
+    addRoomBtn.style.display = "inline-block";
+}
 
-                console.error("Bejelentkezési hiba:", error);
+if (clearHistoryBtn) {
+    clearHistoryBtn.style.display = "inline-flex";
+}
 
-                loginError.textContent =
-                    "Bejelentkezési hiba: " + error.message;
-            });
+    // =====================================
+    // ROOM MODAL
+    // =====================================
+
+    addRoomBtn?.addEventListener("click", () => {
+
+        if (!isAdmin) return;
+
+        if (!roomModal) return;
+
+        roomModal.classList.add("show");
+
+        newRoomName.value = "";
+        newRoomDescription.value = "";
+
+        newRoomName.focus();
     });
 
+    document.getElementById("closeRoomModalBtn")
+        ?.addEventListener("click", closeRoomModal);
 
-    if (window.chatOpenedFromTruckFlow) {
+    document.getElementById("cancelRoomBtn")
+        ?.addEventListener("click", closeRoomModal);
 
-        // A TruckFlow-ból nyitott chat átveszi
-        // a már bejelentkezett felhasználót.
+    function closeRoomModal() {
 
-        logoutBtn.textContent = "Chat bezárása";
+        if (!roomModal) return;
 
-        logoutBtn.addEventListener("click", function () {
-            window.close();
-        });
+        roomModal.classList.remove("show");
+    }
 
-        auth.onAuthStateChanged(function (user) {
+    // =====================================
+    // CREATE ROOM
+    // =====================================
 
-            if (user) {
-                HandleAuthenticatedUser(user);
-            } else {
+    createRoomBtn?.addEventListener("click", async () => {
 
-                currentUser = null;
-                isAdmin = false;
+        if (!isAdmin || !db) return;
 
-                StopChat();
+        const name = newRoomName.value.trim();
+        const description = newRoomDescription.value.trim();
 
-                chatApp.classList.add("hidden");
-                loginScreen.classList.remove("hidden");
+        if (!name) {
+            alert("Add meg a chatszoba nevét!");
+            return;
+        }
 
-                loginError.textContent =
-                    "A TruckFlow munkamenete lejárt. Jelentkezz be újra a TruckFlow-ban.";
+        createRoomBtn.disabled = true;
+
+        try {
+
+            const newRoomRef = getRoomsRef().push();
+
+            await newRoomRef.set({
+                name: name,
+                description: description,
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            closeRoomModal();
+
+            selectRoom(
+                newRoomRef.key,
+                name,
+                description
+            );
+
+        } catch (error) {
+
+            console.error("Szoba létrehozási hiba:", error);
+
+            alert(
+                "Nem sikerült létrehozni a szobát!\n\n" +
+                error.message
+            );
+
+        } finally {
+
+            createRoomBtn.disabled = false;
+        }
+    });
+
+    // =====================================
+    // LOAD ROOMS
+    // =====================================
+
+    function loadRooms() {
+
+        if (!db || !roomList) return;
+
+        // Korábbi figyelő leállítása.
+        if (roomsRef && roomsListener) {
+            roomsRef.off("value", roomsListener);
+        }
+
+        roomsRef = getRoomsRef();
+
+        roomsListener = snapshot => {
+
+            const rooms = snapshot.val() || {};
+
+            roomList.innerHTML = "";
+
+            // Alapértelmezett közös szoba.
+            if (!rooms.general) {
+
+                addRoomElement(
+                    "general",
+                    "Közös chat",
+                    "Közös beszélgetés"
+                );
             }
+
+            // Adatbázisban lévő szobák.
+            Object.entries(rooms).forEach(([id, room]) => {
+
+                addRoomElement(
+                    id,
+                    room.name || "Névtelen szoba",
+                    room.description || ""
+                );
+            });
+
+            // Ha a kiválasztott szoba már nem létezik.
+            if (currentRoom !== "general" && !rooms[currentRoom]) {
+
+                selectRoom(
+                    "general",
+                    "Közös chat",
+                    "Közös beszélgetés"
+                );
+
+                return;
+            }
+
+            // Aktuális szoba adatainak frissítése.
+            const activeRoom = rooms[currentRoom];
+
+            if (activeRoom) {
+
+                currentRoomName.textContent =
+                    activeRoom.name || "Névtelen szoba";
+
+                roomDescription.textContent =
+                    activeRoom.description || "";
+
+            } else if (currentRoom === "general") {
+
+                currentRoomName.textContent = "Közös chat";
+                roomDescription.textContent = "Közös beszélgetés";
+            }
+
+            updateActiveRoom();
+        };
+
+        roomsRef.on(
+            "value",
+            roomsListener,
+            error => {
+                console.error("Szobalista betöltési hiba:", error);
+            }
+        );
+    }
+
+    // =====================================
+    // ROOM ELEMENT
+    // =====================================
+
+    function addRoomElement(id, name, description) {
+
+        const item = document.createElement("div");
+
+        item.className = "room-item";
+        item.dataset.room = id;
+
+        const icon = document.createElement("span");
+        icon.className = "room-icon";
+        icon.textContent = "#";
+
+        const roomName = document.createElement("span");
+        roomName.className = "room-name";
+        roomName.textContent = name;
+
+        item.append(icon, roomName);
+
+        item.addEventListener("click", () => {
+
+            selectRoom(
+                id,
+                name,
+                description
+            );
         });
 
-    } else {
+        roomList.appendChild(item);
+    }
 
-        // Közvetlen chat URL megnyitásakor
-        // külön bejelentkezést kérünk.
+    // =====================================
+    // SELECT ROOM
+    // =====================================
 
-        auth.setPersistence(firebase.auth.Auth.Persistence.NONE)
-            .then(function () {
-                return auth.signOut();
-            })
-            .then(function () {
+    function selectRoom(id, name, description) {
 
-                auth.onAuthStateChanged(function (user) {
+        currentRoom = id;
 
-                    if (user) {
-                        HandleAuthenticatedUser(user);
-                    } else {
+        currentRoomName.textContent = name;
+        roomDescription.textContent = description || "";
 
-                        currentUser = null;
-                        isAdmin = false;
+        updateActiveRoom();
 
-                        StopChat();
+        loadMessages();
+    }
 
-                        chatApp.classList.add("hidden");
-                        loginScreen.classList.remove("hidden");
-                    }
+    // =====================================
+    // ACTIVE ROOM
+    // =====================================
+
+    function updateActiveRoom() {
+
+        document.querySelectorAll(".room-item").forEach(item => {
+
+            item.classList.toggle(
+                "active",
+                item.dataset.room === currentRoom
+            );
+        });
+    }
+
+    // =====================================
+    // LOAD MESSAGES
+    // =====================================
+
+    function loadMessages() {
+
+        if (!db || !messageContainer) return;
+
+        // Pontosan a korábbi Query figyelőt állítjuk le.
+        if (messagesQuery && messageListener) {
+
+            messagesQuery.off(
+                "value",
+                messageListener
+            );
+        }
+
+        messageContainer.innerHTML = "";
+
+        const messagesRef = getMessagesRef(currentRoom);
+
+        messagesQuery = messagesRef
+            .orderByChild("timestamp")
+            .limitToLast(100);
+
+        const welcome = document.createElement("div");
+
+        welcome.className = "welcome-message";
+
+        welcome.innerHTML = `
+            <div class="welcome-icon">#</div>
+            <h2>Üdvözöl a TruckFlow Chat!</h2>
+            <p>Ez a közös beszélgetés kezdete.</p>
+        `;
+
+        messageListener = snapshot => {
+
+            messageContainer.innerHTML = "";
+
+            if (!snapshot.exists()) {
+
+                messageContainer.appendChild(welcome);
+
+                return;
+            }
+
+            snapshot.forEach(child => {
+
+                renderMessage(child.val());
+            });
+
+            scrollToBottom();
+        };
+
+        messagesQuery.on(
+            "value",
+            messageListener,
+            error => {
+                console.error("Üzenetek betöltési hiba:", error);
+            }
+        );
+    }
+
+    // =====================================
+    // RENDER MESSAGE
+    // =====================================
+
+    function renderMessage(message) {
+
+        const item = document.createElement("div");
+        item.className = "message-item";
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+
+        const name = message.name || "Vendég";
+
+        avatar.textContent =
+            name.substring(0, 2).toUpperCase();
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+
+        const meta = document.createElement("div");
+        meta.className = "message-meta";
+
+        const sender = document.createElement("strong");
+        sender.textContent = name;
+
+        const time = document.createElement("span");
+
+        if (message.timestamp) {
+
+            time.textContent = new Date(message.timestamp)
+                .toLocaleString("hu-HU", {
+                    hour: "2-digit",
+                    minute: "2-digit"
                 });
-
-            })
-            .catch(function (error) {
-
-                console.error("Authentication hiba:", error);
-
-                loginError.textContent =
-                    "Firebase hiba: " + error.message;
-            });
-
-        logoutBtn.addEventListener("click", function () {
-            auth.signOut();
-        });
-    }
-
-
-    // --------------------------------------------------
-    // BEJELENTKEZETT FELHASZNÁLÓ KEZELÉSE
-    // --------------------------------------------------
-
-    function HandleAuthenticatedUser(user) {
-
-        currentUser = user;
-
-        isAdmin =
-            (user.email || "").toLowerCase() ===
-            window.CHAT_ADMIN_EMAIL.toLowerCase();
-
-        loginScreen.classList.add("hidden");
-        chatApp.classList.remove("hidden");
-
-        currentUserLabel.textContent =
-            user.email || "Felhasználó";
-
-        adminLabel.classList.toggle("hidden", !isAdmin);
-        addRoomBtn.classList.toggle("hidden", !isAdmin);
-        clearHistoryBtn.classList.toggle("hidden", !isAdmin);
-
-        StartChat();
-    }
-
-
-    // --------------------------------------------------
-    // CHAT INDÍTÁS / LEÁLLÍTÁS
-    // --------------------------------------------------
-
-    function StartChat() {
-
-        StopChat();
-
-        roomListener = function (snapshot) {
-
-            roomsCache = {};
-
-            snapshot.forEach(function (child) {
-                roomsCache[child.key] = child.val();
-            });
-
-            RenderRooms();
-
-            if (activeRoomId && !roomsCache[activeRoomId]) {
-                SelectRoom(null);
-            }
-        };
-
-        roomsRef.orderByChild("createdAt").on("value", roomListener);
-    }
-
-
-    function StopChat() {
-
-        if (roomListener) {
-
-            roomsRef.orderByChild("createdAt")
-                .off("value", roomListener);
-
-            roomListener = null;
         }
 
-        if (messageListener && activeRoomId) {
+        meta.append(sender, time);
 
-            messagesRef.child(activeRoomId)
-                .orderByChild("createdAt")
-                .off("value", messageListener);
+        const text = document.createElement("div");
+        text.className = "message-text";
+        text.textContent = message.text || "";
 
-            messageListener = null;
-        }
+        content.append(meta, text);
 
-        activeRoomId = null;
-        roomsCache = {};
+        item.append(avatar, content);
+
+        messageContainer.appendChild(item);
     }
 
+    // =====================================
+    // SEND MESSAGE
+    // =====================================
 
-    // --------------------------------------------------
-    // SZOBA LISTA
-    // --------------------------------------------------
+    async function sendMessage() {
 
-    function RenderRooms() {
+        if (!db) {
 
-        roomList.innerHTML = "";
-
-        var ids = Object.keys(roomsCache);
-
-        if (ids.length === 0) {
-
-            roomList.innerHTML =
-                '<div class="empty-message">Még nincs létrehozott szoba.</div>';
+            alert("A Firebase-kapcsolat még nincs beállítva.");
 
             return;
         }
 
-        ids.forEach(function (roomId) {
-
-            var room = roomsCache[roomId];
-
-            var button = document.createElement("button");
-
-            button.type = "button";
-            button.className = "room-item";
-
-            if (activeRoomId === roomId) {
-                button.classList.add("active");
-            }
-
-            var icon = document.createElement("span");
-
-            icon.className = "room-icon";
-            icon.textContent = "💬";
-
-            var name = document.createElement("span");
-
-            name.textContent = room.name || "Névtelen szoba";
-
-            button.appendChild(icon);
-            button.appendChild(name);
-
-            button.addEventListener("click", function () {
-                SelectRoom(roomId);
-            });
-
-            roomList.appendChild(button);
-        });
-    }
-
-
-    // --------------------------------------------------
-    // SZOBA KIVÁLASZTÁSA
-    // --------------------------------------------------
-
-    function SelectRoom(roomId) {
-
-        if (messageListener && activeRoomId) {
-
-            messagesRef.child(activeRoomId)
-                .orderByChild("createdAt")
-                .limitToLast(300)
-                .off("value", messageListener);
-
-            messageListener = null;
-        }
-
-        activeRoomId = roomId;
-
-        RenderRooms();
-
-        if (!roomId || !roomsCache[roomId]) {
-
-            activeRoomName.textContent = "Válassz egy szobát";
-            roomInfo.textContent = "TruckFlow Chat";
-
-            messagesContainer.innerHTML =
-                '<div class="welcome-message">' +
-                    '<h2>Üdvözöl a TruckFlow Chat!</h2>' +
-                    '<p>Válassz egy szobát a beszélgetés megkezdéséhez.</p>' +
-                '</div>';
-
-            messageInput.disabled = true;
-            sendBtn.disabled = true;
-
-            deleteRoomBtn.classList.add("hidden");
-            clearHistoryBtn.classList.add("hidden");
-
-            return;
-        }
-
-        var room = roomsCache[roomId];
-
-        activeRoomName.textContent = room.name;
-        roomInfo.textContent = "Közös beszélgetés";
-
-        messageInput.disabled = false;
-        sendBtn.disabled = false;
-
-        deleteRoomBtn.classList.toggle("hidden", !isAdmin);
-        clearHistoryBtn.classList.toggle("hidden", !isAdmin);
-
-        messagesContainer.innerHTML =
-            '<div class="empty-message">Üzenetek betöltése...</div>';
-
-        messageListener = function (snapshot) {
-            RenderMessages(snapshot);
-        };
-
-        messagesRef.child(roomId)
-            .orderByChild("createdAt")
-            .limitToLast(300)
-            .on("value", messageListener);
-    }
-
-
-    // --------------------------------------------------
-    // ÜZENETEK MEGJELENÍTÉSE
-    // --------------------------------------------------
-
-    function RenderMessages(snapshot) {
-
-        messagesContainer.innerHTML = "";
-
-        if (!snapshot.exists()) {
-
-            messagesContainer.innerHTML =
-                '<div class="empty-message">Még nincs üzenet ebben a szobában.</div>';
-
-            return;
-        }
-
-        snapshot.forEach(function (child) {
-
-            var data = child.val();
-
-            var message = document.createElement("div");
-
-            message.className = "message";
-
-            if (data.senderUid === currentUser.uid) {
-                message.classList.add("own");
-            }
-
-            var header = document.createElement("div");
-
-            header.className = "message-header";
-
-            var sender = document.createElement("span");
-
-            sender.className = "message-sender";
-
-            sender.textContent =
-                data.senderName ||
-                data.senderEmail ||
-                "Ismeretlen";
-
-            var time = document.createElement("span");
-
-            time.className = "message-time";
-            time.textContent = FormatTime(data.createdAt);
-
-            header.appendChild(sender);
-            header.appendChild(time);
-
-            var content = document.createElement("div");
-
-            content.className = "message-content";
-            content.textContent = data.text || "";
-
-            message.appendChild(header);
-            message.appendChild(content);
-
-            messagesContainer.appendChild(message);
-        });
-
-        messagesContainer.scrollTop =
-            messagesContainer.scrollHeight;
-    }
-
-
-    // --------------------------------------------------
-    // IDŐ FORMÁZÁSA
-    // --------------------------------------------------
-
-    function FormatTime(timestamp) {
-
-        if (!timestamp) return "";
-
-        var date = new Date(timestamp);
-
-        return date.toLocaleString("hu-HU", {
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
-
-
-    // --------------------------------------------------
-    // ÜZENETKÜLDÉS
-    // --------------------------------------------------
-
-    messageForm.addEventListener("submit", function (event) {
-
-        event.preventDefault();
-
-        if (!currentUser || !activeRoomId) return;
-
-        var text = messageInput.value.trim();
+        const text = messageInput.value.trim();
 
         if (!text) return;
 
         if (text.length > 2000) {
 
-            alert("Az üzenet maximum 2000 karakter lehet.");
+            alert("Az üzenet maximum 2000 karakter lehet!");
 
             return;
         }
 
-        sendBtn.disabled = true;
+        sendMessageBtn.disabled = true;
 
-        var message = {
+        try {
 
-            text: text,
+            await getMessagesRef(currentRoom).push({
 
-            senderName:
-                currentUser.displayName ||
-                (currentUser.email || "Felhasználó").split("@")[0],
+                name: userName,
 
-            senderEmail: currentUser.email || "",
+                uid: currentUser ? currentUser.uid : null,
 
-            senderUid: currentUser.uid,
+                text: text,
 
-            createdAt: firebase.database.ServerValue.TIMESTAMP
-        };
-
-        messagesRef.child(activeRoomId)
-            .push(message)
-
-            .then(function () {
-
-                messageInput.value = "";
-                messageInput.focus();
-            })
-
-            .catch(function (error) {
-
-                console.error("Üzenetküldési hiba:", error);
-
-                alert(
-                    "Nem sikerült elküldeni az üzenetet: " +
-                    error.message
-                );
-            })
-
-            .finally(function () {
-
-                sendBtn.disabled = false;
+                timestamp:
+                    firebase.database.ServerValue.TIMESTAMP
             });
-    });
 
+            messageInput.value = "";
 
-    // --------------------------------------------------
-    // ÚJ SZOBA LÉTREHOZÁSA - ADMIN
-    // --------------------------------------------------
+            updateCharacterCounter();
 
-    addRoomBtn.addEventListener("click", function () {
+            messageInput.style.height = "auto";
 
-        if (!isAdmin || !currentUser) return;
+        } catch (error) {
 
-        var name = prompt("Új chat szoba neve:");
-
-        if (name === null) return;
-
-        name = name.trim();
-
-        if (!name) {
-
-            alert("A szoba neve nem lehet üres.");
-
-            return;
-        }
-
-        if (name.length > 40) {
-
-            alert("A szoba neve maximum 40 karakter lehet.");
-
-            return;
-        }
-
-        var newRoom = roomsRef.push();
-
-        newRoom.set({
-
-            name: name,
-
-            createdAt: firebase.database.ServerValue.TIMESTAMP,
-
-            createdBy: currentUser.uid
-        })
-
-        .then(function () {
-
-            return newRoom.once("value");
-        })
-
-        .then(function (snapshot) {
-
-            roomsCache[newRoom.key] = snapshot.val();
-
-            SelectRoom(newRoom.key);
-        })
-
-        .catch(function (error) {
-
-            console.error(error);
+            console.error("Üzenetküldési hiba:", error);
 
             alert(
-                "Nem sikerült létrehozni a szobát: " +
+                "Nem sikerült elküldeni az üzenetet!\n\n" +
                 error.message
             );
+
+        } finally {
+
+            sendMessageBtn.disabled = false;
+
+            messageInput.focus();
+        }
+    }
+
+    sendMessageBtn?.addEventListener(
+        "click",
+        sendMessage
+    );
+
+    // =====================================
+    // ENTER = SEND
+    // SHIFT + ENTER = NEW LINE
+    // =====================================
+
+    messageInput?.addEventListener("keydown", event => {
+
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey
+        ) {
+
+            event.preventDefault();
+
+            sendMessage();
+        }
+    });
+
+    // =====================================
+    // CHARACTER COUNTER
+    // =====================================
+
+    function updateCharacterCounter() {
+
+        if (!characterCounter || !messageInput) return;
+
+        characterCounter.textContent =
+            messageInput.value.length + " / 2000";
+    }
+
+    messageInput?.addEventListener("input", () => {
+
+        updateCharacterCounter();
+
+        messageInput.style.height = "auto";
+
+        messageInput.style.height =
+            Math.min(messageInput.scrollHeight, 130) + "px";
+    });
+
+    // =====================================
+    // SCROLL
+    // =====================================
+
+    function scrollToBottom() {
+
+        messageContainer.scrollTop =
+            messageContainer.scrollHeight;
+    }
+
+    // =====================================
+    // ClearHistory
+    // =====================================
+
+// =====================================
+// CLEAR HISTORY - ADMIN ONLY
+// =====================================
+
+clearHistoryBtn?.addEventListener("click", async () => {
+
+    // Admin ellenőrzés.
+    if (!isAdmin) {
+        alert("Ehhez a művelethez nincs jogosultságod!");
+        return;
+    }
+
+    if (!db) {
+        alert("Nincs Firebase-kapcsolat!");
+        return;
+    }
+
+    // Megerősítés.
+    const confirmed = confirm(
+        "FIGYELEM!\n\n" +
+        "Biztosan törölni szeretnéd az ÖSSZES chatszoba teljes üzenetelőzményét?\n\n" +
+        "A szobák és azok beállításai megmaradnak.\n" +
+        "A törölt üzenetek nem állíthatók vissza!"
+    );
+
+    if (!confirmed) return;
+
+    clearHistoryBtn.disabled = true;
+
+    try {
+
+        // Kizárólag az üzenetek törlése.
+        // A rooms ág érintetlen marad!
+        await db.child("messages").remove();
+
+        // Aktuális beszélgetés frissítése.
+        loadMessages();
+
+        alert("Az összes chatelőzmény sikeresen törölve!");
+
+    } catch (error) {
+
+        console.error("ClearHistory hiba:", error);
+
+        alert(
+            "Nem sikerült törölni a chatelőzményeket!\n\n" +
+            error.message
+        );
+
+    } finally {
+
+        clearHistoryBtn.disabled = false;
+    }
+});
+
+    // =====================================
+    // REFRESH
+    // =====================================
+
+    document.getElementById("chatRefreshBtn")
+        ?.addEventListener("click", () => {
+
+            loadRooms();
+
+            loadMessages();
         });
-    });
 
+    // =====================================
+    // ROOM INFORMATION
+    // =====================================
 
-    // --------------------------------------------------
-    // KIVÁLASZTOTT SZOBA ÜZENETEINEK ÜRÍTÉSE
-    // --------------------------------------------------
+    document.getElementById("roomInfoBtn")
+        ?.addEventListener("click", () => {
 
-    clearHistoryBtn.addEventListener("click", function () {
+            alert(
+                "Chatszoba: " +
+                currentRoomName.textContent +
+                "\n\n" +
+                roomDescription.textContent
+            );
+        });
 
-        if (!isAdmin || !activeRoomId) return;
+    // =====================================
+    // START APPLICATION
+    // =====================================
 
-        var room = roomsCache[activeRoomId];
+    loadRooms();
 
-        if (!room) return;
+    // Alapértelmezett szoba megnyitása.
+    selectRoom(
+        "general",
+        "Közös chat",
+        "Közös beszélgetés"
+    );
 
-        var confirmed = confirm(
-            'Biztosan törlöd a(z) "' +
-            room.name +
-            '" szoba összes üzenetét?\n\nA szoba megmarad.'
-        );
+    updateCharacterCounter();
 
-        if (!confirmed) return;
+    console.log("TruckFlow Chat inicializálva.");
 
-        var selectedMessagesRef =
-            messagesRef.child(activeRoomId);
+}
 
-        selectedMessagesRef.once("value")
+// =========================================
+// INDÍTÁS
+// =========================================
 
-            .then(function (snapshot) {
+// Normál betöltés és dinamikus scriptbetöltés kezelése.
+if (document.readyState === "loading") {
 
-                var deletions = [];
+    document.addEventListener(
+        "DOMContentLoaded",
+        initChat,
+        { once: true }
+    );
 
-                snapshot.forEach(function (child) {
+} else {
 
-                    deletions.push(child.ref.remove());
-                });
-
-                return Promise.all(deletions);
-            })
-
-            .then(function () {
-
-                alert("A szoba üzenetei törölve lettek.");
-            })
-
-            .catch(function (error) {
-
-                console.error(error);
-
-                alert(
-                    "Nem sikerült üríteni a chatet: " +
-                    error.message
-                );
-            });
-    });
-
-
-    // --------------------------------------------------
-    // SZOBA TÖRLÉSE - ADMIN
-    // --------------------------------------------------
-
-    deleteRoomBtn.addEventListener("click", function () {
-
-        if (!isAdmin || !activeRoomId) return;
-
-        var room = roomsCache[activeRoomId];
-
-        if (!room) return;
-
-        var confirmed = confirm(
-            'Biztosan törlöd a(z) "' +
-            room.name +
-            '" szobát és az összes hozzá tartozó üzenetet?'
-        );
-
-        if (!confirmed) return;
-
-        var roomId = activeRoomId;
-
-        messagesRef.child(roomId).once("value")
-
-            .then(function (snapshot) {
-
-                var deletions = [];
-
-                snapshot.forEach(function (child) {
-
-                    deletions.push(child.ref.remove());
-                });
-
-                return Promise.all(deletions);
-            })
-
-            .then(function () {
-
-                return roomsRef.child(roomId).remove();
-            })
-
-            .then(function () {
-
-                SelectRoom(null);
-            })
-
-            .catch(function (error) {
-
-                console.error(error);
-
-                alert(
-                    "Nem sikerült törölni a szobát: " +
-                    error.message
-                );
-            });
-    });
-
-})();
+    initChat();
+}

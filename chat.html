@@ -4,116 +4,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>TruckFlow Chat</title>
+
+    <link rel="icon" type="image/png" href="truckflow-logo.png">
     <link rel="stylesheet" href="chat.css">
-</head>
-<body>
 
-    <div id="loginScreen" class="login-screen">
-        <form id="loginForm" class="login-box">
-            <h1>TruckFlow Chat</h1>
-            <p>Bejelentkezés a chat használatához</p>
-
-            <input
-                type="email"
-                id="loginEmail"
-                placeholder="E-mail cím"
-                autocomplete="username"
-                required
-            >
-
-            <input
-                type="password"
-                id="loginPassword"
-                placeholder="Jelszó"
-                autocomplete="current-password"
-                required
-            >
-
-            <button type="submit">Bejelentkezés</button>
-            <div id="loginError" class="error-message"></div>
-        </form>
-    </div>
-
-    <div id="chatApp" class="chat-app hidden">
-
-        <header class="topbar">
-            <div class="topbar-title">
-                <span class="online-indicator"></span>
-                <h2>TruckFlow Chat</h2>
-            </div>
-
-            <div class="topbar-user">
-                <span id="currentUser"></span>
-                <span id="adminLabel" class="admin-label hidden">ADMIN</span>
-                <button id="logoutBtn" class="logout-btn">Kilépés</button>
-            </div>
-        </header>
-
-        <main class="main-layout">
-
-            <aside class="sidebar">
-
-                <div class="sidebar-heading">
-                    <h3>Chat szobák</h3>
-                    <button id="addRoomBtn" class="admin-button hidden" title="Új szoba">+</button>
-                </div>
-
-                <div id="roomList" class="room-list">
-                    <div class="empty-message">Szobák betöltése...</div>
-                </div>
-
-                <div class="sidebar-footer">
-                    <button id="clearHistoryBtn" class="clear-button hidden">
-                        ChatHistoryClear
-                    </button>
-                </div>
-
-            </aside>
-
-            <section class="chat-panel">
-
-                <div class="chat-heading">
-                    <div>
-                        <h3 id="activeRoomName">Válassz egy szobát</h3>
-                        <span id="roomInfo">TruckFlow Chat</span>
-                    </div>
-
-                    <button id="deleteRoomBtn" class="delete-room-btn hidden">
-                        Szoba törlése
-                    </button>
-                </div>
-
-                <div id="messages" class="messages">
-                    <div class="welcome-message">
-                        <h2>Üdvözöl a TruckFlow Chat!</h2>
-                        <p>Válassz egy szobát a beszélgetés megkezdéséhez.</p>
-                    </div>
-                </div>
-
-                <form id="messageForm" class="message-form">
-                    <input
-                        type="text"
-                        id="messageInput"
-                        placeholder="Írd ide az üzeneted..."
-                        maxlength="2000"
-                        autocomplete="off"
-                        disabled
-                    >
-                    <button type="submit" id="sendBtn" disabled>Küldés</button>
-                </form>
-
-            </section>
-
-        </main>
-    </div>
-
+    <!-- Firebase 9.22.0 -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
-    <script src="chat-firebase.js"></script>
-    <script src="chat.js"></script>
+    <!-- Később közös Authentication -->
+    <!-- <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script> -->
+</head>
+
+<body>
+
+<div class="chat-app">
+
+    <!-- SIDEBAR -->
+    <aside class="chat-sidebar">
+
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="truckflow-logo.png" alt="TruckFlow">
+                <div>
+                    <h2>TruckFlow</h2>
+                    <span>MESSAGING</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- USER -->
+        <div class="sidebar-user">
+            <div class="user-avatar">TF</div>
+            <div class="user-info">
+                <strong>TruckFlow User</strong>
+                <span>Online</span>
+            </div>
+            <div class="online-indicator"></div>
+        </div>
+
+        <!-- ROOMS -->
+        <div class="rooms-section">
+
+            <div class="section-title">
+                <span>CHAT SZOBÁK</span>
+                <button id="addRoomBtn" class="add-room-btn" title="Új szoba">+</button>
+            </div>
+
+            <div id="roomList" class="room-list">
+
+                <div class="room-item active" data-room="general">
+                    <span class="room-icon">#</span>
+                    <span class="room-name">Közös chat</span>
+                    <span class="room-badge" id="generalUnread"></span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SIDEBAR FOOTER -->
+        <div class="sidebar-footer">
+            <span>TruckFlow Chat</span>
+            <span>v1.0</span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CHAT -->
+    <main class="chat-main">
+
+        <!-- CHAT HEADER -->
+        <header class="chat-header">
+
+            <div class="chat-header-info">
+                <div class="header-room-icon">#</div>
+
+                <div>
+                    <h2 id="currentRoomName">Közös chat</h2>
+                    <span id="roomDescription">Közös beszélgetés</span>
+                </div>
+            </div>
+
+<div class="chat-header-actions">
+    <button id="clearHistoryBtn" title="Összes chatüzenet törlése" >
+        ClearHistory
+    </button>
+
+    <button id="roomInfoBtn" title="Szoba információ">ⓘ</button>
+    <button id="chatRefreshBtn" title="Frissítés">↻</button>
+</div>
+
+        </header>
+
+
+        <!-- MESSAGES -->
+        <section class="chat-messages" id="messageContainer">
+
+            <div class="welcome-message">
+                <div class="welcome-icon">#</div>
+                <h2>Üdvözöl a TruckFlow Chat!</h2>
+                <p>Ez a közös beszélgetés kezdete.</p>
+            </div>
+
+            <!-- Üzenetek ide kerülnek JavaScriptből -->
+
+        </section>
+
+
+        <!-- MESSAGE INPUT -->
+        <footer class="chat-input-area">
+
+            <div class="message-input-wrapper">
+
+                <textarea
+                    id="messageInput"
+                    placeholder="Írd ide az üzeneted..."
+                    rows="1"
+                    maxlength="2000"
+                ></textarea>
+
+                <button id="sendMessageBtn" title="Üzenet küldése">
+                    ➤
+                </button>
+
+            </div>
+
+            <div class="input-footer">
+                <span>Enter – Küldés | Shift + Enter – Új sor</span>
+                <span id="characterCounter">0 / 2000</span>
+            </div>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- ROOM MODAL -->
+<div id="roomModal" class="modal-overlay">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <h2>Új chatszoba</h2>
+            <button id="closeRoomModalBtn">×</button>
+        </div>
+
+        <div class="modal-content">
+
+            <label for="newRoomName">Szoba neve</label>
+
+            <input
+                type="text"
+                id="newRoomName"
+                placeholder="Pl. Műszakvezetők"
+                maxlength="40"
+            >
+
+            <label for="newRoomDescription">Leírás</label>
+
+            <input
+                type="text"
+                id="newRoomDescription"
+                placeholder="Szoba leírása..."
+                maxlength="100"
+            >
+
+        </div>
+
+        <div class="modal-actions">
+            <button id="cancelRoomBtn">Mégse</button>
+            <button id="createRoomBtn">Létrehozás</button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CONFIRM MODAL -->
+<div id="confirmModal" class="modal-overlay">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <h2 id="confirmTitle">Megerősítés</h2>
+            <button id="closeConfirmBtn">×</button>
+        </div>
+
+        <div class="modal-content">
+            <p id="confirmMessage">Biztosan folytatod?</p>
+        </div>
+
+        <div class="modal-actions">
+            <button id="cancelConfirmBtn">Mégse</button>
+            <button id="confirmActionBtn">Igen</button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+
+<script src="chat-firebase.js"></script>
+
 
 </body>
 </html>
