@@ -1,22 +1,199 @@
-```css
 /* ============================================================
-   ALAPBEÁLLÍTÁSOK
+   TRUCKFLOW – COBALT 3D GLOW (HIGH-READABILITY)
+   Erősebb kék réteg-kontraszt, 3D domborúság, élesebb tipográfia
    ============================================================ */
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
+}
+
+:root {
+    --bg: #040914;
+    --bg-mid: #081326;
+
+    /* Erősen elütő kék rétegek */
+    --card-top: #23426e;
+    --card-bot: #0e1d34;
+    --table-bg: #050c19;
+    --table-row-alt: #0b1629;
+    --table-head-top: #2a4d7d;
+    --table-head-bot: #132540;
+
+    /* Nagyobb kontrasztú betűszínek */
+    --text: #f3f8ff;
+    --text-soft: #dce8f8;
+    --muted: #b4c7e0;
+    --dim: #8ea5c4;
+
+    /* Keret és glow */
+    --border-base: rgba(96, 165, 250, 0.65);
+    --border-bright: rgba(125, 211, 252, 0.96);
+    --glow-idle: 0 0 14px rgba(59, 130, 246, 0.32), 0 0 2px rgba(125, 211, 252, 0.45);
+    --glow-hover:
+        0 0 18px rgba(96, 165, 250, 0.72),
+        0 0 34px rgba(37, 99, 235, 0.42),
+        inset 0 0 12px rgba(125, 211, 252, 0.16);
+
+    --r-xl: 16px;
+    --r-lg: 13px;
+    --r-md: 10px;
+    --r-sm: 8px;
+
+    --card-3d:
+        0 18px 38px -12px rgba(1, 4, 12, 0.88),
+        0 4px 12px rgba(1, 4, 12, 0.55),
+        var(--glow-idle),
+        inset 0 1.5px 0 rgba(191, 219, 254, 0.34),
+        inset 0 -3px 0 rgba(2, 7, 18, 0.85);
+
+    --card-3d-hover:
+        0 24px 48px -12px rgba(1, 4, 12, 0.95),
+        var(--glow-hover),
+        inset 0 1.5px 0 rgba(224, 242, 254, 0.55),
+        inset 0 -3px 0 rgba(2, 7, 18, 0.9);
+
+    --btn-3d:
+        0 5px 0 #050b16,
+        0 10px 20px rgba(1, 4, 12, 0.65),
+        0 0 12px rgba(59, 130, 246, 0.28),
+        inset 0 1px 0 rgba(224, 242, 254, 0.28);
+
+    --btn-3d-hover:
+        0 7px 0 #050b16,
+        0 14px 26px rgba(1, 4, 12, 0.78),
+        var(--glow-hover),
+        inset 0 1px 0 rgba(240, 249, 255, 0.45);
+
+    --btn-3d-press:
+        0 1px 0 #050b16,
+        0 3px 8px rgba(1, 4, 12, 0.7),
+        inset 0 3px 8px rgba(1, 4, 12, 0.78);
+
+    --well-3d:
+        inset 0 4px 12px rgba(1, 4, 12, 0.86),
+        inset 0 1px 2px rgba(1, 4, 12, 0.95),
+        0 1px 0 rgba(147, 197, 253, 0.18);
 }
 
 html {
     scroll-behavior: smooth;
+    background: var(--bg);
+    color-scheme: dark;
 }
 
 body {
     margin: 0;
     padding: 0;
-    font-family: Arial, sans-serif;
-    background-color: #ffe5cc;
-    color: #222;
+    min-height: 100vh;
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    background:
+        radial-gradient(ellipse 95% 45% at 50% -12%, rgba(37, 99, 235, 0.26) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 40% at 12% 85%, rgba(14, 165, 233, 0.12) 0%, transparent 65%),
+        linear-gradient(175deg, #040914 0%, #071224 55%, #040914 100%);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(96, 165, 250, 0.55) rgba(5, 11, 22, 0.9);
+}
+
+*::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+    background: rgba(5, 11, 22, 0.9);
+    border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+/* ============================================================
+   ALAP GOMBOK ÉS ŰRLAPMEZŐK
+   ============================================================ */
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition:
+        background 0.16s ease,
+        border-color 0.16s ease,
+        transform 0.12s ease,
+        box-shadow 0.18s ease,
+        color 0.14s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+    color: #ffffff;
+    background: linear-gradient(180deg, #060e1d, #0d1a30);
+    border: 1px solid rgba(96, 165, 250, 0.52);
+    border-radius: var(--r-sm);
+    outline: none;
+    box-shadow: var(--well-3d);
+}
+
+input,
+select {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 7px 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+textarea {
+    padding: 12px 13px;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--dim);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--border-bright);
+    box-shadow:
+        0 0 0 2px rgba(96, 165, 250, 0.25),
+        0 0 16px rgba(59, 130, 246, 0.45),
+        var(--well-3d);
+}
+
+select option {
+    background: #0d1a30;
+    color: #ffffff;
 }
 
 /* ============================================================
@@ -24,121 +201,171 @@ body {
    ============================================================ */
 
 .header {
-    background-color: #1f2937;
-    color: white;
-    padding: 10px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    position: relative;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    gap: 20px;
+    padding: 12px 22px;
+    background: linear-gradient(180deg, #1f3c66 0%, #11223b 72%, #0a1424 100%);
+    color: var(--text);
+    border-bottom: 1.5px solid var(--border-base);
+    box-shadow:
+        0 14px 34px rgba(1, 4, 12, 0.85),
+        0 0 22px rgba(59, 130, 246, 0.28),
+        inset 0 1.5px 0 rgba(191, 219, 254, 0.28),
+        inset 0 -2px 0 rgba(2, 7, 18, 0.85);
 }
 
 .header-left {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 14px;
+    min-width: 0;
 }
 
 .header h1 {
     margin: 0;
     font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(1, 4, 12, 0.9);
 }
 
 .flow-img-container {
+    width: 162px;
     height: 40px;
-    width: 160px;
+    flex-shrink: 0;
+    border-radius: var(--r-sm);
+    padding: 2px;
+    background: linear-gradient(180deg, #60a5fa, #1d4ed8);
+    box-shadow: 0 0 14px rgba(59, 130, 246, 0.45), var(--well-3d);
 }
 
 .flow-img-container img {
     width: 100%;
     height: 100%;
     object-fit: fill;
-    border-radius: 5px;
     display: block;
+    border-radius: 6px;
 }
 
 .header-left-actions {
     display: flex;
-    gap: 10px;
     align-items: center;
-    margin-left: 10px;
-}
-
-.large-bold-btn {
-    font-size: 15px !important;
-    font-weight: bold !important;
-    padding: 8px 14px !important;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-left: 6px;
 }
 
 .header-right {
     display: flex;
     align-items: center;
-    padding-right: 50px;
+    padding-right: 48px;
 }
 
 .header-actions {
     display: flex;
-    gap: 10px;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
 }
 
-.header-btn {
-    background-color: #3b82f6;
-    color: white;
-    border: none;
-    padding: 8px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    transition: background-color 0.2s, transform 0.15s;
+.header-btn,
+.rre-btn {
+    padding: 9px 15px;
+    background: linear-gradient(180deg, #2d5182 0%, #162945 100%);
+    border: 1px solid var(--border-base);
+    border-radius: var(--r-sm);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 750;
+    letter-spacing: 0.01em;
+    box-shadow: var(--btn-3d);
 }
 
-.header-btn:hover {
-    background-color: #2563eb;
+.header-btn:hover,
+.rre-btn:hover {
+    background: linear-gradient(180deg, #3b67a3 0%, #1d3559 100%);
+    border-color: var(--border-bright);
+    transform: translateY(-2px);
+    box-shadow: var(--btn-3d-hover);
 }
 
 .header-btn:active,
-.quick-action-btn:active {
-    transform: translateY(1px);
+.rre-btn:active {
+    transform: translateY(3px);
+    box-shadow: var(--btn-3d-press);
+}
+
+.large-bold-btn {
+    font-size: 13.5px !important;
+    font-weight: 850 !important;
+    padding: 10px 16px !important;
 }
 
 #openLayoutBtn {
-    background-color: #166534;
-    color: white;
+    background: linear-gradient(180deg, #1b7a70 0%, #0d4640 100%);
+    border-color: rgba(94, 234, 212, 0.72);
+    color: #f0fffd;
 }
 
 #openLayoutBtn:hover {
-    background-color: #14532d;
+    box-shadow: 0 7px 0 #050b16, 0 0 22px rgba(94, 234, 212, 0.65);
+    transform: translateY(-2px);
+}
+
+#refreshDataBtn {
+    background: linear-gradient(180deg, #1c7557 0%, #0e4231 100%);
+    border-color: rgba(74, 222, 128, 0.68);
+    color: #f0fff5;
+}
+
+#refreshDataBtn:hover {
+    box-shadow: 0 7px 0 #050b16, 0 0 22px rgba(74, 222, 128, 0.58);
+    transform: translateY(-2px);
+}
+
+#startupBtn {
+    background: linear-gradient(180deg, #285fa1 0%, #143359 100%);
+    border-color: rgba(125, 211, 252, 0.75);
 }
 
 #clearAllDataBtn {
-    background-color: #facc15;
-    color: #dc2626;
-    font-weight: bold;
-    border: 1px solid #ca8a04;
+    background: linear-gradient(180deg, #8a601c 0%, #4a320d 100%);
+    border-color: rgba(250, 204, 21, 0.72);
+    color: #fffbeb;
+    font-weight: 850;
 }
 
 #clearAllDataBtn:hover {
-    background-color: #eab308;
+    box-shadow: 0 7px 0 #050b16, 0 0 22px rgba(250, 204, 21, 0.55);
+    transform: translateY(-2px);
 }
 
 .android-logo {
     position: absolute;
-    right: 15px;
+    right: 16px;
     top: 50%;
     transform: translateY(-50%);
-    height: 34px;
     width: 34px;
+    height: 34px;
     object-fit: contain;
-    border-radius: 4px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-base);
+    padding: 2px;
+    background: linear-gradient(180deg, #1f395e, #0c1729);
     cursor: pointer;
-    transition: transform 0.2s;
+    box-shadow: var(--btn-3d);
 }
 
 .android-logo:hover {
-    transform: translateY(-50%) scale(1.1);
+    transform: translateY(-50%) translateY(-2px);
+    border-color: var(--border-bright);
+    box-shadow: var(--btn-3d-hover);
 }
 
 /* ============================================================
@@ -146,16 +373,226 @@ body {
    ============================================================ */
 
 .container {
-    max-width: 1700px;
-    margin: 14px auto;
-    padding: 0 12px;
+    width: 100%;
+    max-width: 1920px;
+    margin: 18px auto 28px;
+    padding: 0 14px;
 }
 
+.main-layout {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    width: 100%;
+}
+
+.quick-actions-bar {
+    position: sticky;
+    top: 80px;
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+    border: 1.5px solid var(--border-base);
+    border-radius: var(--r-xl);
+    box-shadow: var(--card-3d);
+}
+
+.quick-actions-bar:hover {
+    border-color: var(--border-bright);
+    box-shadow: var(--card-3d-hover);
+}
+
+.quick-action-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 13px;
+    background: linear-gradient(180deg, #5844a6 0%, #2f2263 100%);
+    border: 1px solid rgba(196, 181, 253, 0.72);
+    border-radius: var(--r-md);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    box-shadow: var(--btn-3d);
+}
+
+.quick-action-btn:hover {
+    background: linear-gradient(180deg, #6b54c4 0%, #3b2b7a 100%);
+    border-color: #ddd6fe;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 #050b16, 0 0 22px rgba(167, 139, 250, 0.65);
+}
+
+.quick-action-btn:active {
+    transform: translateY(3px);
+    box-shadow: var(--btn-3d-press);
+}
+
+#cityFixCarSetAllBtn {
+    background: linear-gradient(180deg, #24689e 0%, #11395c 100%);
+    border-color: rgba(125, 211, 252, 0.75);
+    color: #f0f9ff;
+}
+
+#cityFixCarSetAllBtn:hover {
+    box-shadow: 0 7px 0 #050b16, 0 0 22px rgba(56, 189, 248, 0.65);
+}
+
+.truck-data-btn {
+    background: linear-gradient(180deg, #1b7285 0%, #0d3d4a 100%);
+    border-color: rgba(94, 234, 212, 0.75);
+    color: #f0fffd;
+}
+
+.truck-data-btn:hover {
+    box-shadow: 0 7px 0 #050b16, 0 0 22px rgba(94, 234, 212, 0.62);
+}
+
+.quick-actions-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.quick-actions-selector {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 28px !important;
+}
+
+.quick-action-select {
+    flex: 1;
+    min-width: 0;
+    min-height: 50px;
+    padding: 12px;
+    background: linear-gradient(180deg, var(--table-bg), var(--table-row-alt));
+    border: 1px solid var(--border-base);
+    border-radius: var(--r-sm);
+    color: #ffffff;
+    font-size: 14px;
+    box-shadow: var(--well-3d);
+}
+
+#cityFixCarSetExecuteBtn {
+    flex-shrink: 0;
+    min-height: 50px;
+    padding: 10px 22px;
+    background: linear-gradient(180deg, #1c7557 0%, #0e4231 100%);
+    border: 1px solid rgba(74, 222, 128, 0.72);
+    border-radius: var(--r-sm);
+    color: #f0fff5;
+    font-size: 13.5px;
+    font-weight: 850;
+    box-shadow: var(--btn-3d);
+}
+
+#cityFixCarSetExecuteBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--btn-3d-hover);
+}
+
+#cityFixCarSetExecuteBtn:active {
+    transform: translateY(3px);
+    box-shadow: var(--btn-3d-press);
+}
+
+.ramps-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+}
+
+.ramps-content .special-ramps-container {
+    width: 100%;
+    margin-bottom: 0 !important;
+}
+
+.ramps-content .tables-container,
 .tables-container {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
 }
+
+/* ============================================================
+   SITE KÁRTYÁK – 3D PLATFÓRM
+   ============================================================ */
+
+.site-container {
+    min-width: 0;
+    padding: 14px;
+    overflow-x: auto;
+    background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+    border: 1.5px solid var(--border-base);
+    border-radius: var(--r-xl);
+    box-shadow: var(--card-3d);
+    -webkit-overflow-scrolling: touch;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.site-container:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-bright);
+    box-shadow: var(--card-3d-hover);
+}
+
+.site-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 4px 11px;
+    margin-bottom: 11px;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.34);
+    box-shadow: 0 1px 0 rgba(1, 4, 12, 0.75);
+}
+
+.site-container h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 850;
+    letter-spacing: 0.01em;
+}
+
+.refresh-btn {
+    height: 31px;
+    padding: 0 12px;
+    background: linear-gradient(180deg, #2d5182 0%, #162945 100%);
+    color: #ffffff;
+    border: 1px solid var(--border-base);
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 800;
+    box-shadow: var(--btn-3d);
+}
+
+.refresh-btn:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-2px);
+    box-shadow: var(--btn-3d-hover);
+}
+
+.refresh-btn:active {
+    transform: translateY(2px);
+    box-shadow: var(--btn-3d-press);
+}
+
+/* ============================================================
+   RÁMPATÁBLÁZATOK – ÉLES, JÓL OLVASHATÓ TÁLCA
+   ============================================================ */
 
 .special-ramps-container {
     overflow-x: auto;
@@ -166,447 +603,299 @@ body {
     min-width: 900px;
 }
 
-/* ============================================================
-   CITY CAR FIX SET – GYORSMŰVELETEK
-   A két meglévő gomb felül marad.
-   A legördülő lista és a végrehajtás alatta jelenik meg.
-   ============================================================ */
-
-.quick-actions-bar {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    width: 100%;
-    margin: 0 0 30px;
-    padding: 10px;
-    background: #fffaf5;
-    border: 1px solid #e7cdb5;
-    border-radius: 10px;
-    box-shadow: 0 2px 6px rgba(31, 41, 55, 0.08);
-}
-
-/* A két meglévő felső gomb konténere */
-
-.quick-actions-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: stretch;
-    gap: 10px;
-}
-
-/* Általános gyorsgombok */
-
-.quick-action-btn {
-    background-color: #9333ea;
-    color: #ffffff;
-    border: 1px solid #7e22ce;
-    border-radius: 7px;
-    padding: 10px 16px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s, box-shadow 0.2s, transform 0.15s;
-}
-
-.quick-action-btn:hover {
-    background-color: #7e22ce;
-    box-shadow: 0 2px 5px rgba(126, 34, 206, 0.2);
-}
-
-/* City Car Fix Set [ALL] */
-
-#cityFixCarSetAllBtn {
-    background-color: #0891b2;
-    color: #ffffff;
-    border: 1px solid #0e7490;
-}
-
-#cityFixCarSetAllBtn:hover {
-    background-color: #0e7490;
-}
-
-/* Legördülő lista és végrehajtás gomb közös sora */
-
-.quick-actions-selector {
-    display: flex;
-    align-items: stretch;
-    gap: 14px;
-    width: 100%;
-}
-
-/* Legördülő lista */
-
-.quick-action-select {
-    flex: 1;
-    min-width: 0;
-    min-height: 56px;
-    padding: 14px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background-color: #ffffff;
-    color: #1f2937;
-    font-size: 16px;
-    font-weight: 600;
-    box-sizing: border-box;
-    cursor: pointer;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
-}
-
-.quick-action-select:focus {
-    outline: 2px solid #93c5fd;
-    outline-offset: 1px;
-    border-color: #2563eb;
-}
-
-/* Végrehajtás – zöld gomb */
-
-#cityFixCarSetExecuteBtn {
-    flex-shrink: 0;
-    min-height: 56px;
-    padding: 12px 24px;
-    background-color: #16a34a;
-    color: #ffffff;
-    border: 1px solid #15803d;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s, box-shadow 0.2s;
-}
-
-#cityFixCarSetExecuteBtn:hover {
-    background-color: #15803d;
-    box-shadow: 0 2px 5px rgba(22, 163, 74, 0.2);
-}
-
-/* City Car Fix Set [ALL] textarea */
-
-#cityFixCarSetAllTextarea {
-    width: 100%;
-    min-height: 350px;
-    height: 350px;
-    box-sizing: border-box;
-    resize: vertical;
-    font-family: monospace;
-    font-size: 14px;
-    line-height: 1.5;
-    padding: 12px;
-}
-
-/* ============================================================
-   SITE KÁRTYÁK
-   ============================================================ */
-
-.site-container {
-    background-color: #ffffff;
-    border-radius: 8px;
-    padding: 12px;
-    box-shadow: 0 2px 7px rgba(31, 41, 55, 0.08);
-    border: 1px solid #93c5fd;
-    min-width: 0;
-}
-
-.site-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid #2563eb;
-    padding-bottom: 6px;
-    margin-bottom: 8px;
-}
-
-.site-container h2 {
-    margin: 0;
-    color: #1f2937;
-    font-size: 16px;
-    border: none;
-    padding: 0;
-}
-
-.refresh-btn {
-    background-color: #4b5563;
-    color: white;
-    height: 28px;
-    padding: 0 10px;
-    font-size: 11px;
-    border: 0;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.refresh-btn:hover {
-    background-color: #374151;
-}
-
-#refreshDataBtn {
-    background-color: #16a34a;
-    color: white;
-    border: 1px solid #15803d;
-}
-
-#refreshDataBtn:hover {
-    background-color: #15803d;
-}
-
-/* ============================================================
-   RÁMPATÁBLÁZATOK
-   ============================================================ */
-
 .ramp-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--table-bg);
+    color: var(--text);
+    border: 1.5px solid rgba(96, 165, 250, 0.72);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    box-shadow:
+        0 0 18px rgba(37, 99, 235, 0.34),
+        var(--well-3d);
+}
+
+.ramp-table:hover {
+    border-color: var(--border-bright);
+    box-shadow:
+        0 0 24px rgba(96, 165, 250, 0.52),
+        var(--well-3d);
 }
 
 .ramp-table th {
-    background-color: #e5e7eb;
-    padding: 6px;
-    text-align: left;
-    font-size: 11px;
     position: sticky;
     top: 0;
-    z-index: 1;
-    border-bottom: 1px solid #d1d5db;
+    z-index: 2;
+    padding: 10px 10px;
+    background: linear-gradient(180deg, var(--table-head-top) 0%, var(--table-head-bot) 100%);
+    color: #ffffff;
+    border-bottom: 1.5px solid rgba(125, 211, 252, 0.58);
+    border-right: 1px solid rgba(1, 4, 12, 0.55);
+    text-align: left;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    box-shadow:
+        inset 0 1px 0 rgba(224, 242, 254, 0.25),
+        0 3px 8px rgba(1, 4, 12, 0.55);
+}
+
+.ramp-table th:last-child {
+    border-right: 0;
 }
 
 .ramp-table td {
-    padding: 5px 6px;
-    border-bottom: 1px solid #eee;
-    font-size: 11px;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    border-right: 1px solid rgba(1, 4, 12, 0.45);
+    background: var(--table-bg);
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ramp-table td:last-child {
+    border-right: 0;
+}
+
+.ramp-table tbody tr:nth-child(even) td {
+    background: var(--table-row-alt);
+}
+
+.ramp-table tbody tr:hover td {
+    background: linear-gradient(180deg, #244370 0%, #172c4d 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.35);
+}
+
+.ramp-table tbody tr:last-child td {
+    border-bottom: 0;
 }
 
 .ramp-clickable {
     cursor: pointer;
 }
 
-.ramp-clickable:hover {
-    filter: brightness(0.95);
-    outline: 2px solid #60a5fa;
-    outline-offset: -2px;
-}
-
 .occupied {
-    font-weight: bold;
+    font-weight: 800;
+    color: #ffffff;
 }
 
 .free {
-    color: #777;
-}
-
-/* Útvonaltípusok – az eredeti színkódok megmaradnak */
-
-.route-city-fix {
-    background-color: #fecaca !important;
-}
-
-.route-city {
-    background-color: #bfdbfe !important;
-}
-
-.route-manifest {
-    background-color: #bbf7d0 !important;
-}
-
-.route-depo {
-    background-color: #fef08a !important;
-}
-
-.route-other {
-    background-color: #ffffff !important;
-}
-
-/* Törlés gomb */
-
-.delete-btn {
-    height: 24px;
-    padding: 0 5px;
-    background-color: #dc2626;
-    font-size: 11px;
-    font-weight: bold;
-    width: 25px;
-    cursor: pointer;
-    color: white;
-    border: 0;
-    border-radius: 4px;
-}
-
-.delete-btn:hover {
-    background-color: #b91c1c;
+    color: var(--muted);
 }
 
 /* ============================================================
-   MODÁLOK – ALAP
+   ÚTVONALTÍPUSOK
    ============================================================ */
+
+.route-city-fix {
+    background: linear-gradient(180deg, #75384c 0%, #48202d 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.route-city {
+    background: linear-gradient(180deg, #265c96 0%, #14365c 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.route-manifest {
+    background: linear-gradient(180deg, #1d6e53 0%, #104030 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.route-depo {
+    background: linear-gradient(180deg, #7a601e 0%, #473610 100%) !important;
+    color: #fffbeb !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.route-other {
+    background: linear-gradient(180deg, #2c4466 0%, #19283d 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+/* ============================================================
+   TÖRLÉS & MODÁLOK
+   ============================================================ */
+
+.delete-btn {
+    width: 28px;
+    height: 26px;
+    padding: 0;
+    background: linear-gradient(180deg, #8f3852 0%, #521c2c 100%);
+    border: 1px solid rgba(251, 113, 133, 0.65);
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 850;
+    box-shadow: 0 3px 0 #210910, 0 0 10px rgba(244, 63, 94, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.delete-btn:hover {
+    background: linear-gradient(180deg, #b84264 0%, #6b2237 100%);
+    box-shadow: 0 4px 0 #210910, 0 0 18px rgba(251, 113, 133, 0.72);
+    transform: translateY(-1px);
+}
+
+.delete-btn:active {
+    transform: translateY(2px);
+}
 
 .modal-overlay {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(15, 23, 42, 0.58);
+    inset: 0;
     z-index: 1000;
-    justify-content: center;
     align-items: center;
-    padding: 10px;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(1, 5, 13, 0.85);
+    backdrop-filter: blur(7px);
 }
 
 .modal-content {
-    background-color: #ffffff;
-    border-radius: 10px;
-    width: 1300px;
-    max-width: 100%;
-    max-height: 85vh;
     display: flex;
     flex-direction: column;
+    width: 1300px;
+    max-width: 100%;
+    max-height: 90vh;
     padding: 20px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-    border: 1px solid #93c5fd;
+    overflow: hidden;
+    background: linear-gradient(180deg, #213c63 0%, #0d1a2e 100%);
+    border: 1.5px solid var(--border-bright);
+    border-radius: var(--r-xl);
+    box-shadow:
+        0 32px 80px rgba(1, 4, 12, 0.92),
+        var(--glow-hover),
+        inset 0 1.5px 0 rgba(224, 242, 254, 0.35),
+        inset 0 -3px 0 rgba(2, 7, 18, 0.88);
 }
 
 .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #e5e7eb;
-    padding-bottom: 10px;
-    margin-bottom: 15px;
     gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.35);
 }
 
 .modal-header h2 {
     margin: 0;
-    font-size: 20px;
-    color: #1f2937;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 850;
 }
 
 .modal-header-actions {
     display: flex;
-    gap: 10px;
     align-items: center;
+    gap: 8px;
 }
 
 .modal-body {
-    overflow-y: auto;
     flex-grow: 1;
     min-height: 0;
+    overflow-y: auto;
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.6;
 }
 
-/* ============================================================
-   NAPLÓ- ÉS ELŐZMÉNYGOMBOK
-   ============================================================ */
-
-.danger-btn {
-    background-color: #facc15;
-    color: #1d4ed8;
-    height: 30px;
-    padding: 0 12px;
-    font-size: 13px;
-    font-weight: bold;
-    border: 0;
-    border-radius: 5px;
-    cursor: pointer;
+.modal-body p {
+    color: #dce8f8 !important;
+    line-height: 1.65;
 }
 
-.danger-btn:hover {
-    background-color: #eab308;
-}
-
-#downloadLogBtn {
-    background-color: #005a9e;
-    color: white;
-    height: 30px;
-    padding: 0 12px;
-    font-size: 13px;
-    border: 0;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-#downloadLogBtn:hover {
-    background-color: #004578;
-}
-
-#downloadHistoryBtn {
-    background-color: #2563eb;
-    color: white;
-    height: 30px;
-    padding: 0 12px;
-    font-size: 13px;
-    font-weight: bold;
-    border: 1px solid #1d4ed8;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-#downloadHistoryBtn:hover {
-    background-color: #1d4ed8;
+.modal-body code {
+    color: #bae6fd;
 }
 
 .close-btn {
-    background-color: #dc2626;
-    color: white;
-    height: 30px;
-    width: 35px;
-    padding: 0;
-    font-size: 14px;
-    font-weight: bold;
     display: flex;
-    justify-content: center;
     align-items: center;
-    border: 0;
-    border-radius: 5px;
-    cursor: pointer;
+    justify-content: center;
+    width: 35px;
+    height: 32px;
+    padding: 0;
+    background: linear-gradient(180deg, #8f3852 0%, #521c2c 100%);
+    border: 1px solid rgba(251, 113, 133, 0.65);
+    border-radius: 7px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 850;
+    box-shadow: var(--btn-3d);
 }
 
 .close-btn:hover {
-    background-color: #b91c1c;
+    box-shadow: 0 5px 0 #050b16, 0 0 18px rgba(251, 113, 133, 0.72);
+    transform: translateY(-1px);
+}
+
+.danger-btn {
+    height: 33px;
+    padding: 0 13px;
+    background: linear-gradient(180deg, #8a601c 0%, #4a320d 100%);
+    border: 1px solid rgba(250, 204, 21, 0.68);
+    border-radius: 7px;
+    color: #fffbeb;
+    font-size: 12.5px;
+    font-weight: 850;
+    box-shadow: var(--btn-3d);
+}
+
+#downloadLogBtn,
+#downloadHistoryBtn {
+    height: 33px;
+    padding: 0 13px;
+    background: linear-gradient(180deg, #2862a6 0%, #14355c 100%);
+    border: 1px solid rgba(125, 211, 252, 0.72);
+    border-radius: 7px;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 850;
+    box-shadow: var(--btn-3d);
+}
+
+#downloadLogBtn:hover,
+#downloadHistoryBtn:hover {
+    box-shadow: var(--btn-3d-hover);
+    transform: translateY(-1px);
 }
 
 /* ============================================================
-   RÁMPAHOZZÁRENDELÉSI MODÁL
+   ŰRLAPOK, MODÁLOK, IMPORT, KÉPEK
    ============================================================ */
 
 #assignmentModal .modal-content {
     width: 1000px;
     max-width: 95%;
     max-height: 90vh;
-    overflow-x: hidden;
-    overflow-y: auto;
-    box-sizing: border-box;
-}
-
-#assignmentModal .modal-content * {
-    box-sizing: border-box;
-}
-
-#assignmentModal input,
-#assignmentModal select,
-#assignmentModal textarea {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-}
-
-#assignmentModal .modal-content form,
-#assignmentModal .modal-content .form-group {
-    min-width: 0;
-    max-width: 100%;
-}
-
-#assignmentModal .modal-header {
-    margin-bottom: 12px;
-}
-
-#assignmentModal .modal-header h2 {
-    font-size: 18px;
 }
 
 .assignment-form {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
 }
 
 .assignment-form .form-group {
@@ -620,151 +909,258 @@ body {
 }
 
 .assignment-form label {
-    margin-bottom: 4px;
-    font-weight: bold;
-    font-size: 11px;
+    margin-bottom: 6px;
+    color: #e2eefc;
+    font-size: 12.5px;
+    font-weight: 750;
 }
 
 .required-label {
-    color: #2563eb !important;
+    color: #bae6fd !important;
 }
 
 .required-input {
-    background-color: #fef08a !important;
-    color: #1e3a8a !important;
-    font-weight: bold;
+    background: linear-gradient(180deg, #2f4f7d 0%, #192d4a 100%) !important;
+    border-color: var(--border-bright) !important;
+    color: #fef08a !important;
+    font-weight: 800;
 }
 
 .required-input option {
-    background-color: white;
-    color: #222;
-}
-
-/* Űrlapmezők */
-
-input,
-select {
-    width: 100%;
-    height: 36px;
-    padding: 4px 8px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    font-size: 13px;
-    background-color: white;
-    color: #222;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    outline: 2px solid #93c5fd;
-    outline-offset: 1px;
-    border-color: #2563eb;
-}
-
-/* Hozzárendelési műveletgombok */
-
-.assignment-buttons {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 5px;
-}
-
-.assignment-add-btn {
-    background-color: #166534;
-    color: white;
-    min-width: 110px;
-    height: 36px;
-    font-weight: bold;
-    border: 0;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.assignment-add-btn:hover {
-    background-color: #14532d;
-}
-
-.assignment-move-btn {
-    background-color: #2563eb;
-    color: white;
-    min-width: 90px;
-    height: 36px;
-    font-weight: bold;
-    border: 0;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.assignment-move-btn:hover {
-    background-color: #1d4ed8;
-}
-
-.assignment-cancel-btn {
-    background-color: #6b7280;
-    color: white;
-    min-width: 90px;
-    height: 36px;
-    border: 0;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.assignment-cancel-btn:hover {
-    background-color: #4b5563;
+    background: #0d1a30;
+    color: #ffffff;
 }
 
 .assignment-message {
     grid-column: 1 / -1;
     min-height: 18px;
-    color: #dc2626;
-    font-size: 12px;
-    font-weight: bold;
+    color: #ffe4e6;
+    font-size: 12.5px;
+    font-weight: 750;
 }
 
-/* ============================================================
-   HELYSZÍNBEÁLLÍTÁSOK
-   ============================================================ */
-
-.location-settings-buttons {
-    margin-top: 10px;
+.assignment-buttons {
+    grid-column: 1 / -1;
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 10px;
+    margin-top: 6px;
+}
+
+.assignment-add-btn,
+.assignment-move-btn,
+.assignment-cancel-btn {
+    min-width: 108px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    font-weight: 850;
+    box-shadow: var(--btn-3d);
+}
+
+.assignment-add-btn {
+    background: linear-gradient(180deg, #1c7557 0%, #0e4231 100%);
+    border: 1px solid rgba(74, 222, 128, 0.72);
+    color: #f0fff5;
+}
+
+.assignment-move-btn {
+    background: linear-gradient(180deg, #2862a6 0%, #14355c 100%);
+    border: 1px solid rgba(125, 211, 252, 0.72);
+    color: #ffffff;
+}
+
+.assignment-cancel-btn {
+    background: linear-gradient(180deg, #3e577a 0%, #22324a 100%);
+    border: 1px solid var(--border-base);
+    color: #ffffff;
+}
+
+.assignment-add-btn:hover,
+.assignment-move-btn:hover,
+.assignment-cancel-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--btn-3d-hover);
+}
+
+.assignment-add-btn:active,
+.assignment-move-btn:active,
+.assignment-cancel-btn:active {
+    transform: translateY(3px);
+    box-shadow: var(--btn-3d-press);
+}
+
+.location-settings-buttons {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
 }
 
 .location-startup-btn,
 .location-save-btn {
-    min-height: 36px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 5px;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    font-weight: 850;
+    box-shadow: var(--btn-3d);
 }
 
 .location-startup-btn {
-    background-color: #2563eb;
-}
-
-.location-startup-btn:hover {
-    background-color: #1d4ed8;
+    background: linear-gradient(180deg, #2862a6 0%, #14355c 100%);
+    border: 1px solid rgba(125, 211, 252, 0.72);
+    color: #ffffff;
 }
 
 .location-save-btn {
-    background-color: #166534;
+    background: linear-gradient(180deg, #1c7557 0%, #0e4231 100%);
+    border: 1px solid rgba(74, 222, 128, 0.72);
+    color: #f0fff5;
 }
 
-.location-save-btn:hover {
-    background-color: #14532d;
+#locationsTextarea,
+#cityFixCarSetAllTextarea {
+    width: 100%;
+    min-height: 300px;
+    padding: 13px;
+    resize: vertical;
+    background: linear-gradient(180deg, var(--table-bg), var(--table-row-alt));
+    border: 1px solid var(--border-base);
+    border-radius: var(--r-sm);
+    color: #ffffff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    box-shadow: var(--well-3d);
+}
+
+.truck-database-section,
+.truck-code-section,
+.truck-data-form {
+    padding: 14px;
+    margin-bottom: 12px;
+    background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+    border: 1px solid var(--border-base);
+    border-radius: var(--r-md);
+    box-shadow: var(--card-3d);
+}
+
+.truck-database-section {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.truck-database-section button {
+    padding: 10px 16px;
+    background: linear-gradient(180deg, #2862a6 0%, #14355c 100%);
+    border: 1px solid rgba(125, 211, 252, 0.72);
+    border-radius: var(--r-sm);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 850;
+    box-shadow: var(--btn-3d);
+}
+
+.truck-database-section button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--btn-3d-hover);
+}
+
+#truckDatabaseStatus {
+    color: #e0f2fe;
+    font-size: 12.5px;
+    font-weight: 650;
+}
+
+.truck-code-section label,
+.truck-data-form label {
+    display: block;
+    margin-bottom: 6px;
+    color: #e2eefc;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.truck-data-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.truck-data-form .form-group {
+    min-width: 0;
+}
+
+.truck-data-form .form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.truck-data-buttons {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+#truckDataCode {
+    height: 44px;
+    font-size: 15.5px;
+    font-weight: 800;
+}
+
+#truckDataCode:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.truck-data-modal {
+    width: 900px;
+    max-width: 95%;
+}
+
+#cityFixCarSetAllTextarea {
+    width: 100%;
+    min-height: 350px;
+    height: 350px;
+}
+
+#layoutModal .modal-body {
+    text-align: center;
+}
+
+#layoutModal img,
+#androidModal img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-base);
+    box-shadow: var(--card-3d);
+}
+
+#androidModal .modal-content {
+    width: auto;
+    max-width: 90vw;
+}
+
+#androidModal img {
+    max-height: 70vh;
+    object-fit: contain;
+}
+
+.tile-fullscreen {
+    border-color: var(--border-bright) !important;
+    box-shadow: var(--card-3d-hover) !important;
 }
 
 /* ============================================================
-   TÁBLÁZATOK – KÖZEPES KÉPERNYŐ
+   RESZPONZÍV
    ============================================================ */
 
 @media (max-width: 1300px) {
@@ -773,9 +1169,29 @@ textarea:focus {
     }
 }
 
-/* ============================================================
-   MOBILNÉZET
-   ============================================================ */
+@media (max-width: 1100px) {
+    .header {
+        position: relative;
+        flex-wrap: wrap;
+    }
+
+    .main-layout {
+        grid-template-columns: 196px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .quick-actions-bar {
+        position: static;
+    }
+
+    .ramps-content .tables-container {
+        grid-template-columns: 1fr;
+    }
+
+    .header-left {
+        flex-wrap: wrap;
+    }
+}
 
 @media (max-width: 700px) {
     html,
@@ -790,10 +1206,11 @@ textarea:focus {
     }
 
     .header {
-        padding: 8px 10px;
+        position: relative;
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 10px;
+        padding: 10px;
     }
 
     .header-left {
@@ -801,7 +1218,7 @@ textarea:focus {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        padding-right: 38px;
+        padding-right: 40px;
     }
 
     .header h1 {
@@ -816,15 +1233,16 @@ textarea:focus {
 
     .header-left-actions {
         width: 100%;
-        margin-left: 0;
+        display: flex;
         gap: 6px;
+        margin-left: 0;
     }
 
     .header-left-actions .large-bold-btn {
         flex: 1;
         min-width: 0;
-        font-size: 12px !important;
-        padding: 7px 5px !important;
+        padding: 8px 4px !important;
+        font-size: 11.5px !important;
     }
 
     .header-right {
@@ -842,8 +1260,8 @@ textarea:focus {
     .header-actions .header-btn {
         width: 100%;
         min-width: 0;
+        padding: 8px 5px;
         font-size: 11px;
-        padding: 7px 4px;
     }
 
     #clearAllDataBtn {
@@ -852,7 +1270,7 @@ textarea:focus {
 
     .android-logo {
         right: 8px;
-        top: 20px;
+        top: 22px;
         width: 30px;
         height: 30px;
     }
@@ -860,106 +1278,107 @@ textarea:focus {
     .container {
         width: 100%;
         max-width: none;
-        margin: 8px 0;
+        margin: 8px 0 18px;
         padding: 0 6px;
     }
 
+    .main-layout {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .quick-actions-bar {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 8px;
+        gap: 8px;
+        border-radius: var(--r-lg);
+    }
+
+    .quick-actions-bar .quick-action-btn {
+        flex: 1 1 140px;
+        width: auto;
+        min-height: 44px;
+        padding: 8px;
+        font-size: 11.5px;
+    }
+
+    .ramps-content .tables-container,
     .tables-container {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 9px;
     }
 
-    /* City Car Fix – mobil */
-    #quickActionsBar {
-        padding: 8px;
-        gap: 10px;
-    }
-
-    .quick-actions-buttons {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-
-    .quick-actions-buttons .quick-action-btn {
-        width: 100%;
-        min-width: 0;
-        padding: 10px 6px;
-        font-size: 12px;
-    }
-
-    .quick-actions-selector {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .quick-action-select {
-        width: 100%;
-        min-height: 54px;
-        font-size: 14px;
-    }
-
-    #cityFixCarSetExecuteBtn {
-        width: 100%;
-        min-height: 50px;
-    }
-
-    /* Site kártyák */
     .site-container {
-        padding: 7px;
         width: 100%;
         min-width: 0;
+        padding: 8px;
+        border-radius: var(--r-lg);
         overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
     }
 
     .site-header-row {
-        padding-bottom: 5px;
-        margin-bottom: 5px;
+        padding-bottom: 7px;
+        margin-bottom: 7px;
     }
 
     .site-container h2 {
-        font-size: 15px;
+        font-size: 14.5px;
     }
 
-    .refresh-btn {
-        height: 28px;
-        font-size: 11px;
-        padding: 0 8px;
-    }
-
-    /* Rámpatáblák vízszintes görgetéssel */
-    .ramp-table {
+    .ramp-table,
+    .special-ramps-container .ramp-table {
         min-width: 900px;
     }
 
     .ramp-table th,
     .ramp-table td {
+        padding: 7px 8px;
         white-space: nowrap;
         font-size: 11px;
-        padding: 5px 6px;
     }
 
-    /* Hozzárendelési modál */
-    #assignmentModal .modal-content {
+    .quick-actions-selector {
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .quick-action-select {
+        width: 100%;
+        min-height: 48px;
+        font-size: 14px;
+    }
+
+    #cityFixCarSetExecuteBtn {
+        width: 100%;
+        min-height: 48px;
+    }
+
+    #assignmentModal .modal-content,
+    .modal-content {
         width: calc(100vw - 16px) !important;
         max-width: calc(100vw - 16px);
         padding: 10px;
-        border-radius: 8px;
+        border-radius: var(--r-md);
     }
 
-    #assignmentModal .modal-header {
+    #assignmentModal .modal-header,
+    .modal-header {
         padding-bottom: 8px;
-        margin-bottom: 10px;
+        margin-bottom: 9px;
+        gap: 6px;
     }
 
-    #assignmentModal .modal-header h2 {
-        font-size: 16px;
-        line-height: 20px;
+    #assignmentModal .modal-header h2,
+    .modal-header h2 {
+        font-size: 15.5px;
+        line-height: 21px;
     }
 
     .assignment-form {
         grid-template-columns: 1fr;
+        gap: 10px;
     }
 
     .assignment-form .form-group.full-width {
@@ -970,43 +1389,22 @@ textarea:focus {
         grid-column: auto;
         display: grid;
         grid-template-columns: 1fr 1fr;
-        margin-top: 4px;
+        gap: 7px;
     }
 
     .assignment-add-btn,
     .assignment-move-btn,
     .assignment-cancel-btn {
         width: 100%;
+        min-width: 0;
     }
 
-    .assignment-form label {
-        font-size: 11px;
+    .modal-overlay {
+        padding: 8px;
     }
 
-    input,
-    select {
-        height: 38px;
-        font-size: 13px;
-    }
-
-    /* Általános modálok */
     .modal-content {
-        width: calc(100vw - 16px) !important;
-        max-width: calc(100vw - 16px);
         max-height: 92vh;
-        padding: 10px;
-        border-radius: 8px;
-    }
-
-    .modal-header {
-        padding-bottom: 8px;
-        margin-bottom: 8px;
-        gap: 6px;
-    }
-
-    .modal-header h2 {
-        font-size: 16px;
-        line-height: 20px;
     }
 
     .modal-header-actions {
@@ -1019,7 +1417,7 @@ textarea:focus {
     }
 
     .close-btn {
-        width: 32px;
+        width: 31px;
         height: 30px;
     }
 
@@ -1027,8 +1425,8 @@ textarea:focus {
     #downloadLogBtn,
     #downloadHistoryBtn {
         height: 30px;
-        padding: 0 7px;
-        font-size: 10px;
+        padding: 0 8px;
+        font-size: 10.5px;
     }
 
     .modal-body {
@@ -1040,10 +1438,28 @@ textarea:focus {
         min-width: 950px;
     }
 
-    #locationsTextarea {
+    #locationsTextarea,
+    #cityFixCarSetAllTextarea {
         width: 100% !important;
         height: 300px !important;
-        font-size: 12px !important;
+        font-size: 11.5px !important;
+    }
+
+    .truck-data-form {
+        grid-template-columns: 1fr;
+    }
+
+    .truck-data-form .form-group.full-width {
+        grid-column: auto;
+    }
+
+    .truck-database-section {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .truck-database-section button {
+        width: 100%;
     }
 
     #layoutModal .modal-body {
@@ -1066,10 +1482,6 @@ textarea:focus {
     }
 }
 
-/* ============================================================
-   KIS MOBILKÉPERNYŐK
-   ============================================================ */
-
 @media (max-width: 400px) {
     .header h1 {
         font-size: 18px;
@@ -1080,7 +1492,8 @@ textarea:focus {
     }
 
     .header-left-actions .large-bold-btn {
-        font-size: 11px !important;
+        font-size: 10.5px !important;
+        padding: 7px 3px !important;
     }
 
     .header-actions {
@@ -1092,19 +1505,14 @@ textarea:focus {
     }
 
     #assignmentModal .modal-header h2 {
-        font-size: 14px;
+        font-size: 14.5px;
     }
 
     .assignment-buttons {
         grid-template-columns: 1fr;
     }
 
-    .quick-actions-buttons {
-        grid-template-columns: 1fr;
+    .quick-actions-bar .quick-action-btn {
+        flex-basis: 100%;
     }
-}
-
-/* Térköz a legördülő lista és az X-Site / D-Site rámpalisták között */
-.quick-actions-selector {
-    margin-bottom: 30px !important;
 }

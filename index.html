@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -16,7 +15,7 @@
 
 <link rel="stylesheet" href="truckflow.css">
 <link rel="stylesheet" href="chat-button.css">
-
+<link rel="stylesheet" href="truck-import-data.css">
 </head>
 
 <body>
@@ -24,124 +23,186 @@
 <div class="header">
     <div class="header-left">
         <h1>TruckFlow</h1>
-        <div class="flow-img-container"><img src="flow.jpg" alt="Flow Graphic"></div>
+        <div class="flow-img-container">
+            <img src="flow.jpg" alt="Flow Graphic">
+        </div>
         <div class="header-left-actions">
             <button type="button" class="header-btn large-bold-btn" id="openLayoutBtn">LayOut</button>
-            <button type="button" class="header-btn large-bold-btn" id="openHistoryBtn">TruckList-[RealTime]</button>
             <button type="button" class="header-btn large-bold-btn" id="refreshDataBtn">Frissítés</button>
             <button type="button" class="header-btn large-bold-btn" id="startupBtn">StartUp</button>
+            <span id="startupStatus" role="status" aria-live="polite" style="font-size:12px;font-weight:700;align-self:center;"></span>
         </div>
     </div>
+
     <div class="header-right">
         <div class="header-actions">
-<button type="button" id="openChatBtn" class="open-chat-btn">
-    OpenChat
-</button>
+            <button type="button" id="openChatBtn" class="open-chat-btn">OpenChat</button>
             <button type="button" class="header-btn" id="openSettingsBtn">Location Setting's</button>
-            <button type="button" class="header-btn" id="openLogBtn">EventLogDownLoad-[txt]</button>
             <button type="button" class="header-btn" id="clearAllDataBtn">ClearAllData</button>
         </div>
     </div>
-    <img src="android.jpg" alt="Android" class="android-logo" id="openAndroidModalBtn" title="Kattints a nagyításhoz">
+
+    <img src="android.jpg" alt="Android" class="android-logo"
+         id="openAndroidModalBtn" title="Kattints a nagyításhoz">
 </div>
 
 <div class="container">
-    <div class="site-container special-ramps-container" style="margin-bottom:10px">
-        <div class="site-header-row"><h2>Külön rámpák</h2></div>
-        <table class="ramp-table">
-            <thead><tr>
-                <th>ID</th><th>Rámpa</th><th>Tárhely</th><th>Kamion / útvonal</th><th>RouteType</th>
-                <th>Rendszám</th><th>Időkapu</th><th>Művelet</th><th>Idő</th><th>Comment</th><th></th>
-            </tr></thead>
-            <tbody id="specialRampTable"></tbody>
-        </table>
-    </div>
 
-    <div class="quick-actions-bar" id="quickActionsBar">
-        <button type="button" class="quick-action-btn" id="cityFixCarSetBtn">City Fix Car Set</button>
-        <button type="button" class="quick-action-btn" id="cityFixCarSetAllBtn">City Car Fix Set [ALL]</button>
-		
-    <!-- <button type="button" class="quick-action-btn" id="cityFixCarSet1Btn">#1 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet2Btn">#2 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet3Btn">#3 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet4Btn">#4 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet5Btn">#5 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet6Btn">#6 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet7Btn">#7 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet8Btn">#8 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet9Btn">#9 Import / Export</button>
-    <button type="button" class="quick-action-btn" id="cityFixCarSet10Btn">#10 Import / Export</button>
-	<button type="button" class="quick-action-btn" id="cityFixCarSet11Btn">#11 Import / Export</button>
-	<button type="button" class="quick-action-btn" id="cityFixCarSet12Btn">#12 Import / Export</button>
-	<button type="button" class="quick-action-btn" id="cityFixCarSet13Btn">#13 Import / Export</button> !-->
-	
-    </div>
-	
-	    <!-- Import / Export legördülő lista -->
-    <div class="quick-actions-selector">
+    <!-- FŐ ELRENDEZÉS: BAL OLDALI GOMBOK + JOBB OLDALI RÁMPÁK -->
+    <div class="main-layout">
 
-        <select id="cityFixCarSetSelect" class="quick-action-select">
-            <option value="">-- Válassz import / export műveletet --</option>
-            <option value="1">#1 Senec-Krakko Imp / Senec Exp — 1 kamion</option>
-            <option value="2">#2 Sosi2 Imp / Sosi1 Exp — 2 konténer</option>
-            <option value="3">#3 GR-BG Imp / Roky2 Exp — 2 konténer</option>
-            <option value="4">#4 AT-Gyor Imp / AT-Gyor Exp — 2 konténer</option>
-            <option value="5">#5 Brno-Gliwice Imp / Brno-Gliwice Exp — 2 ponyvás konténer</option>
-            <option value="6">#6 Roky1-Roky1 Imp / Nupaky-Roky1 Exp — 2 konténer</option>
-            <option value="7">#7 Mönchen-Roky1 Imp / Mönchen-Temesvar2 Exp — 2 konténer</option>
-            <option value="8">#8 RO3 Temesvar-Bukarest Imp / RO3 Temesvar1-Bukarest1 Exp — 2 konténer</option>
-            <option value="9">#9 Giroda (Temesvar) Imp / Üres konténer Exp — 1 marad, 1 üreset visz</option>
-            <option value="10">#10 Verona-Szloven Imp / Verona-Horvat Exp — 1 kamion</option>
-            <option value="11">#11 Cornerado-RO parkoló / Cornerado-Szloven Exp — 2 konténer</option>
-        </select>
+        <!-- BAL OLDALI GOMBOK, KÜLÖN DIV -->
+        <div class="quick-actions-bar" id="quickActionsBar">
+            <button type="button" class="quick-action-btn" id="cityFixCarSetBtn">
+                City Fix Car Set
+            </button>
 
-        <button type="button" id="cityFixCarSetExecuteBtn" class="quick-action-btn">
-            Let's Go!
-        </button>
+            <button type="button" class="quick-action-btn" id="cityFixCarSetAllBtn">
+                City Car Fix Set [ALL]
+            </button>
 
-    </div>
-
-    <div class="tables-container">
-        <div class="site-container">
-            <div class="site-header-row"><h2>X-Site rámpák</h2></div>
-            <table class="ramp-table">
-                <thead><tr>
-                    <th>ID</th><th>Rámpa</th><th>Tárhely</th><th>Kamion / útvonal</th><th>RouteType</th>
-                    <th>Rendszám</th><th>Időkapu</th><th>Művelet</th><th>Idő</th><th>Comment</th><th></th>
-                </tr></thead>
-                <tbody id="xRampTable"></tbody>
-            </table>
+<button id="openTruckDataBtn" class="quick-action-btn truck-data-btn">
+    Truck_ImportData
+</button>
         </div>
 
-        <div class="site-container">
-            <div class="site-header-row"><h2>D-Site rámpák</h2></div>
-            <table class="ramp-table">
-                <thead><tr>
-                    <th>ID</th><th>Rámpa</th><th>Tárhely</th><th>Kamion / útvonal</th><th>RouteType</th>
-                    <th>Rendszám</th><th>Időkapu</th><th>Művelet</th><th>Idő</th><th>Comment</th><th></th>
-                </tr></thead>
-                <tbody id="dRampTable"></tbody>
-            </table>
+        <!-- JOBB OLDALI RÁMPATARTALOM -->
+        <div class="ramps-content">
+
+            <!-- KÜLÖN RÁMPÁK -->
+            <div class="site-container special-ramps-container" style="margin-bottom:10px">
+                <div class="site-header-row">
+                    <h2>OtherRamps</h2>
+                </div>
+
+                <table class="ramp-table">
+                    <thead>
+                        <tr>
+                            <th>RowID</th>
+                            <th>RampCategory</th>
+                            <th>RampID</th>
+                            <th>Ramp</th>
+                            <th>RampState</th>
+                            <th>LocID</th>
+                            <th>LocName</th>
+                            <th>RouteName</th>
+                            <th>RouteType</th>
+                            <th>TruckID</th>
+                            <th>Driver</th>
+                            <th>BoxID</th>
+                            <th>PlombaID</th>
+                            <th>Flow</th>
+                            <th>FlowState</th>
+                            <th>GateTime</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Comment</th>
+                        </tr>
+                    </thead>
+                    <tbody id="specialRampTable"></tbody>
+                </table>
+            </div>
+
+            <!-- X-SITE ÉS D-SITE EGYMÁS MELLETT -->
+            <div class="tables-container">
+
+                <div class="site-container">
+                    <div class="site-header-row">
+                        <h2>X-Site</h2>
+                    </div>
+
+                    <table class="ramp-table">
+                        <thead>
+                            <tr>
+                            <th>RowID</th>
+                            <th>RampCategory</th>
+                            <th>RampID</th>
+                            <th>Ramp</th>
+                            <th>RampState</th>
+                            <th>LocID</th>
+                            <th>LocName</th>
+                            <th>RouteName</th>
+                            <th>RouteType</th>
+                            <th>TruckID</th>
+                            <th>Driver</th>
+                            <th>BoxID</th>
+                            <th>PlombaID</th>
+                            <th>Flow</th>
+                            <th>FlowState</th>
+                            <th>GateTime</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Comment</th>
+                        </tr>
+                        </thead>
+                        <tbody id="xRampTable"></tbody>
+                    </table>
+                </div>
+
+                <div class="site-container">
+                    <div class="site-header-row">
+                        <h2>D-Site</h2>
+                    </div>
+
+                    <table class="ramp-table">
+                        <thead>
+                            <tr>
+                            <th>RowID</th>
+                            <th>RampCategory</th>
+                            <th>RampID</th>
+                            <th>Ramp</th>
+                            <th>RampState</th>
+                            <th>LocID</th>
+                            <th>LocName</th>
+                            <th>RouteName</th>
+                            <th>RouteType</th>
+                            <th>TruckID</th>
+                            <th>Driver</th>
+                            <th>BoxID</th>
+                            <th>PlombaID</th>
+                            <th>Flow</th>
+                            <th>FlowState</th>
+                            <th>GateTime</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Comment</th>
+                        </tr>
+                        </thead>
+                        <tbody id="dRampTable"></tbody>
+                    </table>
+                </div>
+
+            </div>
         </div>
     </div>
 </div>
 
+<!-- ASSIGNMENT MODAL -->
 <div class="modal-overlay" id="assignmentModal">
     <div class="modal-content">
         <div class="modal-header">
             <h2 id="assignmentModalTitle">Rámpa hozzárendelés</h2>
-            <div class="modal-header-actions"><button type="button" class="close-btn" id="closeAssignmentBtn">X</button></div>
+            <div class="modal-header-actions">
+                <button type="button" class="close-btn" id="closeAssignmentBtn">X</button>
+            </div>
         </div>
+
         <div class="modal-body">
             <div class="assignment-form">
+
                 <div class="form-group">
                     <label for="modalRampSelect" class="required-label">Rámpa *</label>
-                    <select id="modalRampSelect" class="required-input"><option value="">-- Válassz --</option></select>
+                    <select id="modalRampSelect" class="required-input">
+                        <option value="">-- Válassz --</option>
+                    </select>
                 </div>
+
                 <div class="form-group">
                     <label for="modalTruckInput" class="required-label">Kamion / útvonal *</label>
-                    <input type="text" id="modalTruckInput" class="required-input" placeholder="Pl. Bekescsaba" maxlength="50">
+                    <input type="text" id="modalTruckInput"
+                           class="required-input" placeholder="Pl. Bekescsaba" maxlength="50">
                 </div>
+
                 <div class="form-group">
                     <label for="modalRouteTypeSelect" class="required-label">RouteType *</label>
                     <select id="modalRouteTypeSelect" class="required-input">
@@ -156,14 +217,17 @@
                         <option value="Other">Other</option>
                     </select>
                 </div>
+
                 <div class="form-group">
                     <label for="modalPlateInput">Rendszám</label>
                     <input type="text" id="modalPlateInput" placeholder="Pl. AA123BB" maxlength="15">
                 </div>
+
                 <div class="form-group">
                     <label for="modalSlotInput">Időkapu</label>
                     <input type="text" id="modalSlotInput" placeholder="Pl. 10:00" maxlength="5">
                 </div>
+
                 <div class="form-group">
                     <label for="modalOperationSelect" class="required-label">Művelet *</label>
                     <select id="modalOperationSelect" class="required-input">
@@ -172,40 +236,169 @@
                         <option value="Felpakolás">Felpakolás</option>
                     </select>
                 </div>
+
                 <div class="form-group full-width">
                     <label for="modalCommentInput">Comment</label>
-                    <input type="text" id="modalCommentInput" placeholder="Pl. Rakodás kész" maxlength="50">
+                    <input type="text" id="modalCommentInput"
+                           placeholder="Pl. Rakodás kész" maxlength="50">
                 </div>
+
                 <div class="form-group full-width">
                     <label for="modalMoveRampSelect">Move cél rámpa</label>
-                    <select id="modalMoveRampSelect"><option value="">-- Válaszd ki a cél rámpát --</option></select>
+                    <select id="modalMoveRampSelect">
+                        <option value="">-- Válaszd ki a cél rámpát --</option>
+                    </select>
                 </div>
+
                 <div id="assignmentMessage" class="assignment-message"></div>
+
                 <div class="assignment-buttons">
                     <button type="button" class="assignment-cancel-btn" id="cancelAssignmentBtn">Mégse</button>
                     <button type="button" class="assignment-add-btn" id="modalAssignBtn">Hozzáadás</button>
                     <button type="button" class="assignment-move-btn" id="modalMoveBtn">Move</button>
                 </div>
+
             </div>
         </div>
     </div>
 </div>
 
+
+
+
+<!-- TRUCK IMPORT DATA MODAL -->
+<div class="modal-overlay" id="truckDataModal">
+    <div class="modal-content truck-data-modal">
+
+        <div class="modal-header">
+            <h2>Truck_ImportData</h2>
+            <button type="button" class="close-btn" id="closeTruckDataBtn">X</button>
+        </div>
+
+        <div class="modal-body">
+
+            <!-- ADATBÁZIS FELTÖLTÉSE -->
+            <div class="truck-database-section">
+                <button type="button" id="uploadTruckDatabaseBtn">
+                    Adatbázis feltöltése (.txt)
+                </button>
+
+                <input
+                    type="file"
+                    id="truckDatabaseFile"
+                    accept=".txt,text/plain"
+                    hidden
+                >
+
+                <span id="truckDatabaseStatus">
+                    Adatbázis ellenőrzése...
+                </span>
+            </div>
+
+            <!-- KÓD MEGADÁSA -->
+            <div class="truck-code-section">
+                <label for="truckDataCode">Kód megadása</label>
+                <input
+                    type="text"
+                    id="truckDataCode"
+                    placeholder="Először töltsd fel az adatbázist..."
+                    autocomplete="off"
+                    disabled
+                >
+            </div>
+
+            <!-- ADATMEZŐK -->
+            <div class="truck-data-form">
+
+                <div class="form-group">
+                    <label for="truckDataID">ID</label>
+                    <input type="text" id="truckDataID">
+                </div>
+
+                <div class="form-group">
+                    <label for="truckDataRampID">RampID</label>
+                    <input type="text" id="truckDataRampID">
+                </div>
+
+                <div class="form-group">
+                    <label for="truckDataImportName">ImportName</label>
+                    <input type="text" id="truckDataImportName">
+                </div>
+
+                <div class="form-group">
+                    <label for="truckDataDriver">Driver</label>
+                    <input type="text" id="truckDataDriver">
+                </div>
+
+                <div class="form-group">
+                    <label for="truckDataTruckID">TruckID</label>
+                    <input type="text" id="truckDataTruckID">
+                </div>
+
+                <div class="form-group">
+                    <label for="truckDataKontenerID">KontenerID</label>
+                    <input type="text" id="truckDataKontenerID">
+                </div>
+
+                <div class="form-group">
+                    <label for="truckDataPlombaID">PlombaID</label>
+                    <input type="text" id="truckDataPlombaID">
+                </div>
+
+                <div class="form-group">
+                    <label for="truckDataFlow">Flow</label>
+                    <input type="text" id="truckDataFlow">
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="truckDataDateTime">Dátum és Idő</label>
+                    <input
+                        type="text"
+                        id="truckDataDateTime"
+                        placeholder="2026.12.28 11:00"
+                        readonly
+                    >
+                </div>
+
+            </div>
+
+            <div class="truck-data-buttons">
+                <button
+                    type="button"
+                    id="saveTruckDataBtn"
+                    class="assignment-add-btn">
+                    Mentés
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!-- SETTINGS MODAL -->
 <div class="modal-overlay" id="settingsModal">
     <div class="modal-content" style="width:1200px;max-width:95%">
         <div class="modal-header">
             <h2>Rámpákhoz tartozó tárhelyek szerkesztése</h2>
-            <div class="modal-header-actions"><button type="button" class="close-btn" id="closeSettingsBtn">X</button></div>
+            <div class="modal-header-actions">
+                <button type="button" class="close-btn" id="closeSettingsBtn">X</button>
+            </div>
         </div>
+
         <div class="modal-body" style="padding:10px">
             <p style="font-size:12px;color:#555;margin-top:0">
                 Illeszd be a teljes rámpalistát pontosvesszővel (<code>;</code>) elválasztva.
-                Az első sor a fejléc, ezt a rendszer nem tölti be. A sorrend és a 10 oszlop kötelező.
+                Az első sor a fejléc, ezt a rendszer nem tölti be. A sorrend és a 11 oszlop kötelező.
                 Az Active/Inactive oszlopban <b>On</b> = aktív, <b>Off</b> = inaktív.
                 A Kamion / útvonal, Rendszám, Időkapu, Művelet és Idő oszlop csak a lista formátumához kell;
                 ezekből a Mentés nem hoz létre kamion-hozzárendelést.
             </p>
-            <textarea id="locationsTextarea" spellcheck="false" style="width:100%;height:300px;padding:8px;font-family:monospace;font-size:12px;border:1px solid #ccc;border-radius:4px;resize:vertical;"></textarea>
+
+            <textarea id="locationsTextarea" spellcheck="false"
+                      style="width:100%;height:300px;padding:8px;font-family:monospace;font-size:12px;border:1px solid #ccc;border-radius:4px;resize:vertical;"></textarea>
+
             <div class="location-settings-buttons">
                 <button type="button" id="saveLocationsBtn" class="location-save-btn">Mentés</button>
             </div>
@@ -213,7 +406,7 @@
     </div>
 </div>
 
-<!-- City Car Fix Set [ALL] modal -->
+<!-- CITY CAR FIX SET [ALL] MODAL -->
 <div class="modal-overlay" id="cityFixCarSetAllModal">
     <div class="modal-content" style="width:1200px;max-width:95%">
         <div class="modal-header">
@@ -222,6 +415,7 @@
                 <button type="button" class="close-btn" id="closeCityFixCarSetAllBtn">X</button>
             </div>
         </div>
+
         <div class="modal-body" style="padding:10px">
             <p style="font-size:12px;color:#555;margin-top:0">
                 Illeszd be a rámpalistát pontosvesszővel (<code>;</code>) elválasztva.
@@ -229,11 +423,14 @@
                 A rámpákat az <b>Id</b> oszlop alapján azonosítja.
                 A <b>Write</b> gomb a megadott ID-khoz tartozó rámpákra írja a City Fix adatokat.
             </p>
-            <textarea
-<textarea id="cityFixCarSetAllTextarea">Id;Rámpa;Tárhely;Kamion / útvonal;RouteType;Rendszám;Időkapu;Művelet;Idő;Comment;Active/Inactive
+
+            <textarea id="cityFixCarSetAllTextarea" spellcheck="false"
+                      style="width:100%;height:300px;font-family:monospace;font-size:12px">Id;Rámpa;Tárhely;Kamion / útvonal;RouteType;Rendszám;Időkapu;Művelet;Idő;Comment;Active/Inactive
 d#1;D-01;;;;;;;;;Off
 d#2;D-02;;;;;;;;;Off</textarea>
+
             <div id="cityFixCarSetAllMessage" class="assignment-message"></div>
+
             <div class="location-settings-buttons">
                 <button type="button" id="cityFixCarSetAllWriteBtn" class="location-save-btn">Write</button>
             </div>
@@ -241,6 +438,7 @@ d#2;D-02;;;;;;;;;Off</textarea>
     </div>
 </div>
 
+<!-- HISTORY MODAL -->
 <div class="modal-overlay" id="historyModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -251,18 +449,24 @@ d#2;D-02;;;;;;;;;Off</textarea>
                 <button type="button" class="close-btn" id="closeHistoryBtn">X</button>
             </div>
         </div>
+
         <div class="modal-body">
             <table class="ramp-table">
-                <thead><tr>
-                    <th>Rámpa</th><th>Tárhely</th><th>Kamion / útvonal</th><th>RouteType</th><th>Rendszám</th>
-                    <th>Időkapu</th><th>Művelet</th><th>Comment</th><th>Érkezési idő</th><th>Távozás ideje</th><th>Esemény</th>
-                </tr></thead>
+                <thead>
+                    <tr>
+                        <th>Rámpa</th><th>Tárhely</th><th>Kamion / útvonal</th>
+                        <th>RouteType</th><th>Rendszám</th><th>Időkapu</th>
+                        <th>Művelet</th><th>Comment</th><th>Érkezési idő</th>
+                        <th>Távozás ideje</th><th>Esemény</th>
+                    </tr>
+                </thead>
                 <tbody id="historyTableBody"></tbody>
             </table>
         </div>
     </div>
 </div>
 
+<!-- LOG MODAL -->
 <div class="modal-overlay" id="logModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -273,59 +477,81 @@ d#2;D-02;;;;;;;;;Off</textarea>
                 <button type="button" class="close-btn" id="closeLogBtn">X</button>
             </div>
         </div>
+
         <div class="modal-body">
             <table class="ramp-table">
-                <thead><tr><th>#RowId</th><th>UserName</th><th>DateTime</th><th>Evet()</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>#RowId</th><th>UserName</th><th>DateTime</th><th>Evet()</th>
+                    </tr>
+                </thead>
                 <tbody id="logTableBody"></tbody>
             </table>
         </div>
     </div>
 </div>
 
+<!-- LAYOUT MODAL -->
 <div class="modal-overlay" id="layoutModal">
     <div class="modal-content">
         <div class="modal-header">
             <h2>LayOut</h2>
-            <div class="modal-header-actions"><button type="button" class="close-btn" id="closeLayoutBtn">X</button></div>
+            <div class="modal-header-actions">
+                <button type="button" class="close-btn" id="closeLayoutBtn">X</button>
+            </div>
         </div>
+
         <div class="modal-body" style="text-align:center;padding:10px">
-            <img src="WH_LayOut.png" alt="LayOut" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px">
+            <img src="WH_LayOut.png" alt="LayOut"
+                 style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px">
         </div>
     </div>
 </div>
 
+<!-- ANDROID MODAL -->
 <div class="modal-overlay" id="androidModal">
     <div class="modal-content" style="width:auto;max-width:90vw">
         <div class="modal-header">
             <h2>DevelopedBy</h2>
-            <div class="modal-header-actions"><button type="button" class="close-btn" id="closeAndroidModalBtn">X</button></div>
+            <div class="modal-header-actions">
+                <button type="button" class="close-btn" id="closeAndroidModalBtn">X</button>
+            </div>
         </div>
+
         <div class="modal-body" style="text-align:center;padding:15px">
-            <img src="android.jpg" alt="Android Nagyítva" style="max-width:100%;max-height:70vh;object-fit:contain;border-radius:4px">
+            <img src="android.jpg" alt="Android Nagyítva"
+                 style="max-width:100%;max-height:70vh;object-fit:contain;border-radius:4px">
         </div>
     </div>
 </div>
 
+<!-- JAVASCRIPT FÁJLOK -->
 <!-- <script src="truckflow.js"></script> -->
 
 <script src="01_firebase.js"></script>
-<script src="02_user_security_logs.js"></script>
-<script src="03_firebase_data.js"></script>
-<script src="04_ramp_ids_and_lists.js"></script>
-<script src="05_assignment_modals.js"></script>
-<script src="06_ramp_render.js"></script>
-<script src="07_history.js"></script>
-<script src="08_settings_modals.js"></script>
-<script src="09_startup_listeners.js"></script>
-<script src="10_import_export_captions.js"></script>
 
+<script>
+document.getElementById("openChatBtn").addEventListener("click", function () {
 
-    <script>
-        document.getElementById("openChatBtn").addEventListener("click", () => {
-            window.open("chat.html", "_blank");
-        });
-    </script>
+    const login = window.TruckFlowLogin;
+
+    const chatUrl =
+        login && login.mode === "local"
+            ? "chat.html?mode=local"
+            : "chat.html";
+
+    window.open(chatUrl, "_blank");
+
+});
+</script>
 
 <script src="auth.js"></script>
+<script src="main_database.js"></script>
+<script src="ramp_editor.js"></script>
+<script src="12_truck_import_data.js"></script>
+<script src="truck_history_and_tiles.js"></script>
+<script src="clear_all_data.js"></script>
+<script src="truck_log_viewer.js"></script>
+
 </body>
 </html>

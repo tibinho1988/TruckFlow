@@ -1,265 +1,383 @@
-
 <!DOCTYPE html>
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>TruckFlow Chat</title>
 
-    <link rel="icon" type="image/png" href="truckflow-logo.png">
     <link rel="stylesheet" href="chat.css">
 
-    <!-- Firebase 9.22.0 -->
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js">
-</script>
-</head>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
+    <script src="01_firebase.js"></script>
+    <script src="chat-firebase.js"></script>
+    <script defer src="chat.js"></script>
+</head>
 <body>
 
-<div class="chat-app">
+    <!-- LOGIN -->
+    <div id="authScreen" class="auth-screen hidden">
+        <form id="loginForm" class="auth-card">
+            <div class="brand-mark">TF</div>
+            <h1>TruckFlow Chat</h1>
+            <p>Jelentkezz be a chat használatához.</p>
 
-    <!-- SIDEBAR -->
-    <aside class="chat-sidebar">
+            <label for="loginEmail">E-mail cím</label>
+            <input
+                id="loginEmail"
+                type="email"
+                required
+                autocomplete="username"
+            >
 
-        <div class="sidebar-header">
-            <div class="sidebar-logo">
-                <img src="truckflow-logo.png" alt="TruckFlow">
+            <label for="loginPassword">Jelszó</label>
+            <input
+                id="loginPassword"
+                type="password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button type="submit" class="primary-btn full-width">
+                Bejelentkezés
+            </button>
+
+            <div id="loginError" class="error-text"></div>
+        </form>
+    </div>
+
+    <!-- CHAT APPLICATION -->
+    <div id="appShell" class="app-shell hidden">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-mark">TF</div>
                 <div>
-                    <h2>TruckFlow</h2>
-                    <span>MESSAGING</span>
+                    <strong>TruckFlow</strong>
+                    <span>Chat rendszer</span>
                 </div>
             </div>
-        </div>
 
-        <!-- USER -->
-        <div class="sidebar-user">
-            <div class="user-avatar">TF</div>
-            <div class="user-info">
-                <strong>TruckFlow User</strong>
-                <span>Online</span>
-            </div>
-            <div class="online-indicator"></div>
-        </div>
-
-        <!-- ROOMS -->
-        <div class="rooms-section">
-
-            <div class="section-title">
+            <div class="sidebar-heading">
                 <span>CHAT SZOBÁK</span>
-                <button id="addRoomBtn" class="add-room-btn" title="Új szoba">+</button>
+                <button
+                    id="addRoomBtn"
+                    class="icon-btn admin-only"
+                    type="button"
+                    title="Új szoba"
+                >+</button>
             </div>
 
-            <div id="roomList" class="room-list">
+            <div id="roomList" class="room-list"></div>
 
-                <div class="room-item active" data-room="general">
-                    <span class="room-icon">#</span>
-                    <span class="room-name">Közös chat</span>
-                    <span class="room-badge" id="generalUnread"></span>
-                </div>
+            <div class="sidebar-footer">
+                <div
+                    id="signedInUser"
+                    class="signed-in-user"
+                ></div>
 
-            </div>
-
-        </div>
-
-        <!-- SIDEBAR FOOTER -->
-        <div class="sidebar-footer">
-            <span>TruckFlow Chat</span>
-            <span>v1.0</span>
-        </div>
-
-    </aside>
-
-
-    <!-- MAIN CHAT -->
-    <main class="chat-main">
-
-        <!-- CHAT HEADER -->
-        <header class="chat-header">
-
-            <div class="chat-header-info">
-                <div class="header-room-icon">#</div>
-
-                <div>
-                    <h2 id="currentRoomName">Közös chat</h2>
-                    <span id="roomDescription">Közös beszélgetés</span>
-                </div>
-            </div>
-
-<div class="chat-header-actions">
-    <button id="clearHistoryBtn" title="Összes chatüzenet törlése" >
-        ClearHistory
-    </button>
-
-    <button id="roomInfoBtn" title="Szoba információ">ⓘ</button>
-    <button id="chatRefreshBtn" title="Frissítés">↻</button>
-</div>
-
-        </header>
-
-
-        <!-- MESSAGES -->
-        <section class="chat-messages" id="messageContainer">
-
-            <div class="welcome-message">
-                <div class="welcome-icon">#</div>
-                <h2>Üdvözöl a TruckFlow Chat!</h2>
-                <p>Ez a közös beszélgetés kezdete.</p>
-            </div>
-
-            <!-- Üzenetek ide kerülnek JavaScriptből -->
-
-        </section>
-
-
-        <!-- MESSAGE INPUT -->
-        <footer class="chat-input-area">
-
-            <div class="message-input-wrapper">
-
-                <textarea
-                    id="messageInput"
-                    placeholder="Írd ide az üzeneted..."
-                    rows="1"
-                    maxlength="2000"
-                ></textarea>
-
-                <button id="sendMessageBtn" title="Üzenet küldése">
-                    ➤
+                <button
+                    id="logoutBtn"
+                    class="subtle-btn"
+                    type="button"
+                >
+                    Kijelentkezés
                 </button>
-
             </div>
 
-            <div class="input-footer">
-                <span>Enter – Küldés | Shift + Enter – Új sor</span>
-                <span id="characterCounter">0 / 2000</span>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-area">
+
+            <header class="chat-header">
+
+                <div class="chat-header-room-row">
+                    <div class="room-heading">
+                        <h1 id="currentRoomName">General</h1>
+                        <p id="roomDescription">
+                            Általános beszélgetés
+                        </p>
+                    </div>
+                </div>
+
+                <div class="chat-header-actions">
+
+                    <button
+                        id="clearHistoryBtn"
+                        class="danger-outline-btn admin-only"
+                        type="button"
+                    >
+                        ClearHistory
+                    </button>
+
+                    <button
+                        id="loadChatRoomBtn"
+                        class="secondary-btn admin-only"
+                        type="button"
+                    >
+                        LoadChatRoom
+                    </button>
+
+                    <button
+                        id="roomInfoBtn"
+                        class="secondary-btn"
+                        type="button"
+                    >
+                        Szoba infó
+                    </button>
+
+                    <button
+                        id="chatRefreshBtn"
+                        class="secondary-btn"
+                        type="button"
+                    >
+                        Frissítés
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- CHAT PANELS -->
+            <section class="chat-workspace">
+
+                <!-- ADMIN PANEL -->
+                <section class="chat-panel admin-panel">
+
+                    <div class="panel-heading">
+                        <div class="user-avatar admin-avatar">A</div>
+
+                        <div>
+                            <strong id="adminDisplayName">Admin</strong>
+                            <span>Admin panel</span>
+                        </div>
+
+                        <span class="panel-status">AKTÍV</span>
+                    </div>
+
+                    <div
+                        id="messageContainer"
+                        class="message-container"
+                    ></div>
+
+                    <div
+                        id="adminReplyPreview"
+                        class="reply-preview hidden"
+                    >
+                        <div>
+                            <strong>Válasz erre:</strong>
+                            <span id="adminReplyText"></span>
+                        </div>
+
+                        <button
+                            id="adminCancelReply"
+                            class="close-small-btn"
+                            type="button"
+                        >×</button>
+                    </div>
+
+                    <div class="composer">
+                        <textarea
+                            id="messageInput"
+                            maxlength="2000"
+                            rows="2"
+                            placeholder="Írd ide az üzeneted..."
+                        ></textarea>
+
+                        <div class="composer-footer">
+                            <span id="characterCounter">
+                                0 / 2000
+                            </span>
+
+                            <button
+                                id="sendMessageBtn"
+                                class="send-btn"
+                                type="button"
+                            >
+                                Küldés ➤
+                            </button>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- TEST USER PANEL -->
+                <section class="chat-panel test-panel">
+
+                    <div class="panel-heading">
+                        <div class="user-avatar test-avatar">T</div>
+
+                        <div>
+                            <strong>TestUser1</strong>
+                            <span>Teszt felhasználó panel</span>
+                        </div>
+
+                        <span class="panel-status test-status">
+                            TESZT
+                        </span>
+                    </div>
+
+                    <div
+                        id="testMessageContainer"
+                        class="message-container"
+                    ></div>
+
+                    <div
+                        id="testReplyPreview"
+                        class="reply-preview hidden"
+                    >
+                        <div>
+                            <strong>Válasz erre:</strong>
+                            <span id="testReplyText"></span>
+                        </div>
+
+                        <button
+                            id="testCancelReply"
+                            class="close-small-btn"
+                            type="button"
+                        >×</button>
+                    </div>
+
+                    <div class="composer">
+                        <textarea
+                            id="testMessageInput"
+                            maxlength="2000"
+                            rows="2"
+                            placeholder="TestUser1 üzenete..."
+                        ></textarea>
+
+                        <div class="composer-footer">
+                            <span id="testCharacterCounter">
+                                0 / 2000
+                            </span>
+
+                            <button
+                                id="testSendMessageBtn"
+                                class="send-btn test-send-btn"
+                                type="button"
+                            >
+                                Küldés ➤
+                            </button>
+                        </div>
+                    </div>
+
+                </section>
+
+            </section>
+
+            <div
+                id="statusMessage"
+                class="status-message"
+            ></div>
+
+        </main>
+    </div>
+
+    <!-- CREATE ROOM MODAL -->
+    <div id="roomModal" class="modal-overlay hidden">
+        <div class="modal-card">
+
+            <div class="modal-heading">
+                <h2>Új chat szoba</h2>
+
+                <button
+                    id="closeRoomModalBtn"
+                    class="close-btn"
+                    type="button"
+                >×</button>
             </div>
-
-        </footer>
-
-    </main>
-
-</div>
-
-
-<!-- ROOM MODAL -->
-<div id="roomModal" class="modal-overlay">
-
-    <div class="modal-box">
-
-        <div class="modal-header">
-            <h2>Új chatszoba</h2>
-            <button id="closeRoomModalBtn">×</button>
-        </div>
-
-        <div class="modal-content">
 
             <label for="newRoomName">Szoba neve</label>
-
             <input
-                type="text"
                 id="newRoomName"
-                placeholder="Pl. Műszakvezetők"
-                maxlength="40"
+                maxlength="60"
+                placeholder="Pl. ShiftLeader"
             >
 
             <label for="newRoomDescription">Leírás</label>
-
-            <input
-                type="text"
+            <textarea
                 id="newRoomDescription"
-                placeholder="Szoba leírása..."
-                maxlength="100"
-            >
+                rows="3"
+                maxlength="200"
+            ></textarea>
+
+            <div class="modal-actions">
+                <button
+                    id="cancelRoomBtn"
+                    class="secondary-btn"
+                    type="button"
+                >
+                    Mégse
+                </button>
+
+                <button
+                    id="createRoomBtn"
+                    class="primary-btn"
+                    type="button"
+                >
+                    Létrehozás
+                </button>
+            </div>
 
         </div>
-
-        <div class="modal-actions">
-            <button id="cancelRoomBtn">Mégse</button>
-            <button id="createRoomBtn">Létrehozás</button>
-        </div>
-
     </div>
 
-</div>
+    <!-- LOAD ROOMS MODAL -->
+    <div id="loadRoomModal" class="modal-overlay hidden">
+        <div class="modal-card load-room-modal">
 
+            <div class="modal-heading">
+                <h2>Chat szobák betöltése</h2>
 
-<!-- CONFIRM MODAL -->
-<div id="confirmModal" class="modal-overlay">
+                <button
+                    id="closeLoadRoomModalBtn"
+                    class="close-btn"
+                    type="button"
+                >×</button>
+            </div>
 
-    <div class="modal-box">
+            <p class="modal-help">
+                Formátum: <code>RowID;Roomname</code><br>
+                A fejléc opcionális. A már létező szobák kimaradnak.
+            </p>
 
-        <div class="modal-header">
-            <h2 id="confirmTitle">Megerősítés</h2>
-            <button id="closeConfirmBtn">×</button>
+            <textarea
+                id="loadRoomData"
+                class="load-room-textarea"
+                spellcheck="false"
+                placeholder="RowID;Roomname&#10;1;ShiftLeader&#10;2;TruckList"
+            ></textarea>
+
+            <div class="modal-actions">
+                <button
+                    id="cancelLoadRoomBtn"
+                    class="secondary-btn"
+                    type="button"
+                >
+                    Mégse
+                </button>
+
+                <button
+                    id="executeLoadRoomBtn"
+                    class="primary-btn"
+                    type="button"
+                >
+                    Szobák betöltése
+                </button>
+            </div>
+
+            <div
+                id="loadRoomResult"
+                class="import-result"
+            ></div>
+
         </div>
-
-        <div class="modal-content">
-            <p id="confirmMessage">Biztosan folytatod?</p>
-        </div>
-
-        <div class="modal-actions">
-            <button id="cancelConfirmBtn">Mégse</button>
-            <button id="confirmActionBtn">Igen</button>
-        </div>
-
     </div>
-
-</div>
-
-
-<!-- JAVASCRIPT -->
-<!-- FIREBASE CHAT -->
-<script src="chat-firebase.js"></script>
-
-<script>
-    window.chatAuth.onAuthStateChanged(function(user) {
-
-        if (!user) {
-            window.location.replace("index.html");
-            return;
-        }
-
-        // Bejelentkezett felhasználó adatai.
-        window.chatCurrentUser = user;
-
-        window.chatUserName =
-            user.displayName ||
-            user.email.split("@")[0];
-
-        // Admin jogosultság.
-        window.chatIsAdmin =
-            (user.email || "").toLowerCase() ===
-            "tibinho1988@gmail.com";
-
-        console.log("Chat felhasználó:", user.email);
-        console.log("Chat admin:", window.chatIsAdmin);
-
-        // Chat JavaScript betöltése.
-        if (!window.truckFlowChatScriptLoading) {
-
-            window.truckFlowChatScriptLoading = true;
-
-            const script = document.createElement("script");
-
-            script.src = "chat.js";
-
-            script.onload = function() {
-                console.log("TruckFlow Chat sikeresen betöltve.");
-            };
-
-            script.onerror = function() {
-                console.error("A chat.js betöltése sikertelen!");
-                window.truckFlowChatScriptLoading = false;
-            };
-
-            document.body.appendChild(script);
-        }
-    });
-</script>
-
 
 </body>
 </html>

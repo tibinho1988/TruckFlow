@@ -1,29 +1,63 @@
+
 /* ============================================================
-   TRUCKFLOW CHAT - AUTHENTICATION
+   TRUCKFLOW - AUTHENTICATION
    Firebase Authentication - Email / Password
-   Admin: tibinho1988@gmail.com
+
+   Fő admin:
+   tibinho1988@gmail.com
+
+   Helyi tesztadmin:
+   Felhasználónév: admin
+   Firebase email: admin@truckflow.local
+
+   A helyi és GitHub Pages verzió ugyanazt a Firebase-t használja.
    ============================================================ */
 
 (function () {
     "use strict";
 
+    /* ========================================================
+       BEÁLLÍTÁSOK
+       ======================================================== */
+
     const ADMIN_EMAIL = "tibinho1988@gmail.com";
-    const CHAT_SCRIPT = "chat.js";
+    const LOCAL_ADMIN_USERNAME = "admin";
+    const LOCAL_ADMIN_EMAIL = "admin@truckflow.local";
 
-    let chatScriptLoaded = false;
+    const auth = firebase.auth();
+    const db = firebase.database();
 
-    	
-const auth = firebase.auth();
+    let authInitialized = false;
+    let currentUser = null;
 
-if (!auth) {
-    console.error("TruckFlow: Firebase Authentication nem érhető el.");
-    alert("Hiba: a Firebase Authentication nem töltődött be!");
-    return;
-}
+    /* ========================================================
+       FIREBASE AUTH ELLENŐRZÉS
+       ======================================================== */
 
-    // --------------------------------------------------------
-    // BELÉPÉSI ABLAK LÉTREHOZÁSA
-    // --------------------------------------------------------
+    if (!auth || !db) {
+        alert("TruckFlow: Firebase Authentication vagy Database nem érhető el!");
+        console.error("Firebase inicializálási hiba.");
+        return;
+    }
+
+    /* ========================================================
+       GLOBÁLIS FELHASZNÁLÓI ADATOK
+       ======================================================== */
+
+    window.TruckFlowLogin = {
+        mode: "firebase",
+        user: null,
+        isAdmin: false,
+        isAuthenticated: false
+    };
+
+    window.chatCurrentUser = null;
+    window.chatUserName = null;
+    window.chatIsAdmin = false;
+
+    /* ========================================================
+       BEJELENTKEZÉSI FELÜLET
+       ======================================================== */
 
     function createLoginScreen() {
 
@@ -35,12 +69,13 @@ if (!auth) {
             #chatLoginOverlay {
                 position: fixed;
                 inset: 0;
-                z-index: 99999;
+                z-index: 999999;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 background: #0b1220;
                 font-family: Arial, sans-serif;
+                padding: 16px;
             }
 
             #chatLoginOverlay * {
@@ -48,66 +83,70 @@ if (!auth) {
             }
 
             .chat-login-box {
-                width: 360px;
-                max-width: calc(100% - 32px);
+                width: 380px;
+                max-width: 100%;
                 padding: 32px;
-                background: #172338;
-                border: 1px solid #34435b;
-                border-radius: 12px;
-                color: #e2e8f0;
-                box-shadow: 0 15px 50px rgba(0,0,0,.4);
+                background: linear-gradient(145deg, #192b44, #101a2b);
+                border: 1px solid rgba(148,163,184,.25);
+                border-radius: 14px;
+                color: #e5edf8;
+                box-shadow:
+                    0 20px 50px rgba(0,0,0,.5),
+                    inset 0 1px 1px rgba(255,255,255,.07);
             }
 
             .chat-login-box h2 {
                 margin: 0 0 8px;
                 text-align: center;
-                font-size: 23px;
+                font-size: 26px;
             }
 
             .chat-login-subtitle {
-                margin-bottom: 25px;
+                margin-bottom: 28px;
                 text-align: center;
-                color: #94a3b8;
+                color: #91a1b8;
                 font-size: 13px;
             }
 
             .chat-login-box label {
                 display: block;
-                margin: 14px 0 6px;
+                margin: 16px 0 7px;
                 font-size: 13px;
                 color: #cbd5e1;
             }
 
             .chat-login-box input {
                 width: 100%;
-                padding: 12px;
+                padding: 13px;
                 border: 1px solid #34435b;
-                border-radius: 7px;
+                border-radius: 8px;
                 outline: none;
-                background: #0f192a;
+                background: #0b1220;
                 color: #fff;
                 font-size: 14px;
             }
 
             .chat-login-box input:focus {
                 border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59,130,246,.15);
             }
 
             #chatLoginBtn {
                 width: 100%;
-                margin-top: 22px;
-                padding: 12px;
+                margin-top: 24px;
+                padding: 13px;
                 border: none;
-                border-radius: 7px;
-                background: #2563eb;
+                border-radius: 8px;
+                background: linear-gradient(135deg,#3b82f6,#2563eb);
                 color: white;
                 font-size: 14px;
                 font-weight: bold;
                 cursor: pointer;
+                box-shadow: 0 5px 15px rgba(37,99,235,.25);
             }
 
             #chatLoginBtn:hover {
-                background: #1d4ed8;
+                filter: brightness(1.12);
             }
 
             #chatLoginBtn:disabled {
@@ -118,65 +157,62 @@ if (!auth) {
             #chatLoginError {
                 display: none;
                 margin-top: 15px;
-                padding: 10px;
-                border-radius: 6px;
+                padding: 12px;
+                border-radius: 7px;
                 background: #451a1a;
+                border: 1px solid #7f1d1d;
                 color: #fca5a5;
                 font-size: 13px;
-                line-height: 1.4;
+                line-height: 1.5;
+                overflow-wrap: anywhere;
             }
 
             #chatLoginLoading {
                 display: none;
-                margin-top: 12px;
+                margin-top: 14px;
                 text-align: center;
-                color: #94a3b8;
+                color: #91a1b8;
                 font-size: 12px;
             }
 
-            #chatLogoutBtn {
-                width: auto !important;
-                min-width: 36px;
-                height: 36px;
-                padding: 0 12px;
-                border: 1px solid #34435b;
-                border-radius: 7px;
-                background: #202e44;
-                color: #cbd5e1;
-                font-size: 13px;
-                cursor: pointer;
-            }
-
-            #chatLogoutBtn:hover {
-                background: #34435b;
+            .chat-login-footer {
+                margin-top: 20px;
+                text-align: center;
+                color: #64748b;
+                font-size: 11px;
             }
         `;
 
         document.head.appendChild(style);
 
         const overlay = document.createElement("div");
-
         overlay.id = "chatLoginOverlay";
 
         overlay.innerHTML = `
             <form class="chat-login-box" id="chatLoginForm">
 
-                <h2>TruckFlow Chat</h2>
+                <h2>TruckFlow</h2>
 
                 <div class="chat-login-subtitle">
-                    Bejelentkezés a chat használatához
+                    Bejelentkezés a rendszerbe
                 </div>
 
-                <label for="chatLoginEmail">E-mail cím</label>
+                <label for="chatLoginEmail">
+                    Felhasználónév vagy e-mail cím
+                </label>
+
                 <input
-                    type="email"
+                    type="text"
                     id="chatLoginEmail"
-                    placeholder="E-mail cím"
+                    placeholder="Felhasználónév / E-mail"
                     autocomplete="username"
                     required
                 >
 
-                <label for="chatLoginPassword">Jelszó</label>
+                <label for="chatLoginPassword">
+                    Jelszó
+                </label>
+
                 <input
                     type="password"
                     id="chatLoginPassword"
@@ -195,20 +231,23 @@ if (!auth) {
 
                 <div id="chatLoginError"></div>
 
+                <div class="chat-login-footer">
+                    TruckFlow Authentication
+                </div>
+
             </form>
         `;
 
         document.body.appendChild(overlay);
 
-        // Belépési esemény
         document
             .getElementById("chatLoginForm")
             .addEventListener("submit", loginUser);
     }
 
-    // --------------------------------------------------------
-    // HIBAÜZENET
-    // --------------------------------------------------------
+    /* ========================================================
+       HIBAÜZENET
+       ======================================================== */
 
     function showLoginError(message) {
 
@@ -220,15 +259,32 @@ if (!auth) {
         errorBox.style.display = "block";
     }
 
-    // --------------------------------------------------------
-    // BELÉPÉS
-    // --------------------------------------------------------
+    /* ========================================================
+       FELHASZNÁLÓNÉV ÁTALAKÍTÁSA
+       ======================================================== */
+
+    function resolveEmail(value) {
+
+        value = String(value || "").trim();
+
+        // Helyi tesztadmin rövid neve
+        if (value.toLowerCase() === LOCAL_ADMIN_USERNAME) {
+            return LOCAL_ADMIN_EMAIL;
+        }
+
+        // Normál e-mail cím
+        return value.toLowerCase();
+    }
+
+    /* ========================================================
+       BEJELENTKEZÉS
+       ======================================================== */
 
     async function loginUser(event) {
 
         event.preventDefault();
 
-        const email = document
+        const input = document
             .getElementById("chatLoginEmail")
             .value.trim();
 
@@ -240,6 +296,8 @@ if (!auth) {
         const loading = document.getElementById("chatLoginLoading");
         const errorBox = document.getElementById("chatLoginError");
 
+        const email = resolveEmail(input);
+
         button.disabled = true;
         loading.style.display = "block";
         errorBox.style.display = "none";
@@ -250,7 +308,7 @@ if (!auth) {
 
         } catch (error) {
 
-            console.error("Chat belépési hiba:", error);
+            console.error("TruckFlow belépési hiba:", error);
 
             let message = "Nem sikerült bejelentkezni.";
 
@@ -263,7 +321,11 @@ if (!auth) {
                 case "auth/user-not-found":
                 case "auth/wrong-password":
                 case "auth/invalid-credential":
-                    message = "Hibás e-mail cím vagy jelszó.";
+                    message = "Hibás felhasználónév vagy jelszó.";
+                    break;
+
+                case "auth/user-disabled":
+                    message = "Ez a felhasználói fiók le van tiltva.";
                     break;
 
                 case "auth/too-many-requests":
@@ -272,6 +334,10 @@ if (!auth) {
 
                 case "auth/network-request-failed":
                     message = "Hálózati hiba. Ellenőrizd az internetkapcsolatot.";
+                    break;
+
+                case "auth/operation-not-allowed":
+                    message = "Az Email/Jelszó bejelentkezés nincs engedélyezve a Firebase-ben.";
                     break;
 
                 default:
@@ -287,35 +353,99 @@ if (!auth) {
         }
     }
 
-    // --------------------------------------------------------
-    // CHAT BETÖLTÉSE
-    // --------------------------------------------------------
+    /* ========================================================
+       FIREBASE JOGOSULTSÁG ELLENŐRZÉSE
+       ======================================================== */
 
-    function loadChatScript() {
+    async function checkUserPermission(user) {
 
-        if (chatScriptLoaded) return;
+        if (!user) return false;
 
-        chatScriptLoaded = true;
+        const email = (user.email || "").toLowerCase();
 
-        const script = document.createElement("script");
+        // Fő admin
+        if (email === ADMIN_EMAIL.toLowerCase()) {
+            return true;
+        }
 
-        script.src = CHAT_SCRIPT;
-        script.onload = function () {
-            console.log("TruckFlow Chat: chat.js betöltve.");
-        };
+        // Engedélyezett UID ellenőrzése
+        try {
 
-        script.onerror = function () {
-            chatScriptLoaded = false;
-            console.error("TruckFlow Chat: chat.js betöltése sikertelen.");
-            alert("Nem sikerült betölteni a chat.js fájlt!");
-        };
+            const snapshot = await db
+                .ref("allowedUsers/" + user.uid)
+                .once("value");
 
-        document.body.appendChild(script);
+            return snapshot.val() === true;
+
+        } catch (error) {
+
+            console.error("Jogosultság ellenőrzési hiba:", error);
+
+            return false;
+        }
     }
 
-    // --------------------------------------------------------
-    // KIJELENTKEZÉS
-    // --------------------------------------------------------
+    /* ========================================================
+       FELHASZNÁLÓI ADATOK BEÁLLÍTÁSA
+       ======================================================== */
+
+    function setUserData(user) {
+
+        const email = (user.email || "").toLowerCase();
+
+        const isMainAdmin =
+            email === ADMIN_EMAIL.toLowerCase();
+
+        const isLocalAdmin =
+            email === LOCAL_ADMIN_EMAIL.toLowerCase();
+
+        currentUser = user;
+
+        window.chatCurrentUser = user;
+
+        window.chatUserName =
+            user.displayName ||
+            (isLocalAdmin ? "admin" : email.split("@")[0]);
+
+        window.chatIsAdmin =
+            isMainAdmin || isLocalAdmin;
+
+        window.TruckFlowLogin = {
+            mode: "firebase",
+            user: user,
+            email: email,
+            uid: user.uid,
+            isAdmin: isMainAdmin || isLocalAdmin,
+            isAuthenticated: true
+        };
+
+        // Naplózási felhasználónév
+        localStorage.setItem(
+            "TruckFlow_User",
+            window.chatUserName
+        );
+
+        console.log("TruckFlow felhasználó:", email);
+        console.log("TruckFlow UID:", user.uid);
+        console.log("TruckFlow admin:", window.chatIsAdmin);
+    }
+
+    /* ========================================================
+       BEJELENTKEZÉSI ABLAK ELTÁVOLÍTÁSA
+       ======================================================== */
+
+    function removeLoginScreen() {
+
+        const overlay = document.getElementById("chatLoginOverlay");
+
+        if (overlay) {
+            overlay.remove();
+        }
+    }
+
+    /* ========================================================
+       KIJELENTKEZÉS
+       ======================================================== */
 
     window.ChatLogout = async function () {
 
@@ -335,40 +465,116 @@ if (!auth) {
 
             console.error("Kijelentkezési hiba:", error);
 
-            alert("Nem sikerült kijelentkezni!\n\n" + error.message);
+            alert(
+                "Nem sikerült kijelentkezni!\n\n" +
+                error.message
+            );
         }
     };
 
-    // --------------------------------------------------------
-    // KIJELENTKEZÉS GOMB
-    // --------------------------------------------------------
+    /* ========================================================
+       KIJELENTKEZÉS GOMB
+       ======================================================== */
 
     function createLogoutButton() {
 
         if (document.getElementById("chatLogoutBtn")) return;
 
-        const headerActions = document.querySelector(".chat-header-actions");
+        const headerActions =
+            document.querySelector(".header-actions");
 
-        if (!headerActions) {
-            console.warn("A chat fejléc nem található, kijelentkezés gomb nem helyezhető el.");
-            return;
-        }
+        if (!headerActions) return;
 
         const button = document.createElement("button");
 
         button.id = "chatLogoutBtn";
         button.type = "button";
+        button.className = "header-btn";
         button.textContent = "Kilépés";
         button.title = "Kijelentkezés";
 
-        button.addEventListener("click", window.ChatLogout);
+        button.addEventListener(
+            "click",
+            window.ChatLogout
+        );
 
         headerActions.appendChild(button);
     }
 
-    // --------------------------------------------------------
-    // FELHASZNÁLÓ KEZELÉSE
-    // --------------------------------------------------------
+    /* ========================================================
+       AUTH STATE FIGYELÉS
+       ======================================================== */
+
+    async function handleAuthState(user) {
+
+        if (user) {
+
+            console.log("TruckFlow: felhasználó ellenőrzése...");
+
+            const permitted = await checkUserPermission(user);
+
+            if (!permitted) {
+
+                console.warn(
+                    "TruckFlow: nincs adatbázis-hozzáférés:",
+                    user.email
+                );
+
+                await auth.signOut();
+
+                window.chatCurrentUser = null;
+                window.chatUserName = null;
+                window.chatIsAdmin = false;
+
+                window.TruckFlowLogin = {
+                    mode: "firebase",
+                    user: null,
+                    isAdmin: false,
+                    isAuthenticated: false
+                };
+
+                createLoginScreen();
+
+                showLoginError(
+                    "Ehhez a TruckFlow rendszerhez nincs jogosultságod. " +
+                    "Kérd az adminisztrátor engedélyét."
+                );
+
+                return;
+            }
+
+            setUserData(user);
+
+            removeLoginScreen();
+
+            createLogoutButton();
+
+            console.log("TruckFlow: sikeres bejelentkezés.");
+
+        } else {
+
+            currentUser = null;
+
+            window.chatCurrentUser = null;
+            window.chatUserName = null;
+            window.chatIsAdmin = false;
+
+            window.TruckFlowLogin = {
+                mode: "firebase",
+                user: null,
+                isAdmin: false,
+                isAuthenticated: false
+            };
+
+            createLoginScreen();
+
+            console.log("TruckFlow: nincs bejelentkezett felhasználó.");
+        }
+    }
+
+    /* ========================================================
+       AUTH INDÍTÁSA
+       ======================================================== */
 
     async function initializeAuth() {
 
@@ -376,64 +582,37 @@ if (!auth) {
 
         try {
 
-            // A munkamenet csak a böngésző bezárásáig marad aktív.
+            // Munkamenet megőrzése a böngésző bezárásáig
             await auth.setPersistence(
                 firebase.auth.Auth.Persistence.SESSION
             );
 
+            if (authInitialized) return;
+
+            authInitialized = true;
+
             auth.onAuthStateChanged(function (user) {
 
-                if (user) {
+                handleAuthState(user).catch(function (error) {
 
-                    console.log("Chat felhasználó bejelentkezve:", user.email);
+                    console.error(
+                        "TruckFlow Auth állapot hiba:",
+                        error
+                    );
 
-                    // Felhasználói adatok
-                    window.chatCurrentUser = user;
+                    showLoginError(
+                        "Hiba történt a jogosultság ellenőrzésekor."
+                    );
+                });
 
-                    window.chatUserName =
-                        user.displayName ||
-                        user.email.split("@")[0];
-
-                    // Admin jogosultság
-                    window.chatIsAdmin =
-                        (user.email || "").toLowerCase() ===
-                        ADMIN_EMAIL.toLowerCase();
-
-                    // Belépési ablak eltüntetése
-                    const overlay = document.getElementById("chatLoginOverlay");
-
-                    if (overlay) {
-                        overlay.remove();
-                    }
-
-                    // Kijelentkezés gomb
-                    createLogoutButton();
-
-                    console.log("Chat admin jogosultság:", window.chatIsAdmin);
-
-                    // Chat betöltése csak sikeres belépés után
-                    loadChatScript();
-
-                } else {
-
-                    // Nincs bejelentkezett felhasználó
-                    window.chatCurrentUser = null;
-                    window.chatUserName = null;
-                    window.chatIsAdmin = false;
-
-                    chatScriptLoaded = false;
-
-                    const overlay = document.getElementById("chatLoginOverlay");
-
-                    if (!overlay) {
-                        createLoginScreen();
-                    }
-                }
             });
 
         } catch (error) {
 
-            console.error("Authentication inicializálási hiba:", error);
+            console.error(
+                "TruckFlow Authentication inicializálási hiba:",
+                error
+            );
 
             showLoginError(
                 "Nem sikerült elindítani a bejelentkezést: " +
@@ -442,9 +621,9 @@ if (!auth) {
         }
     }
 
-    // --------------------------------------------------------
-    // INDÍTÁS
-    // --------------------------------------------------------
+    /* ========================================================
+       INDÍTÁS
+       ======================================================== */
 
     initializeAuth();
 

@@ -1,0 +1,6 @@
+
+Code;ImportName;Driver;TruckID;KontenerID;PlombaID;Flow
+123;Mönchen;Max Mustermann;AALO356;SB3988;987654;Import
+124;Hamburg;Peter Schmidt;MLV212;SB3611;876543;Import
+125;Berlin;Béla Béla;RPH737;SB3514;765432;Import
+

@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "allowedUsers": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "assignments": {
+      ".read": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)"
+    },
+    "history": {
+      ".read": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)"
+    },
+    "locations": {
+      ".read": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)"
+    },
+    "logs": {
+      ".read": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)"
+    },
+    "settings": {
+      ".read": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)"
+    },
+    "chat": {
+      ".read": "auth != null && (auth.token.email === 'tibinho1988@gmail.com' || root.child('allowedUsers').child(auth.uid).val() === true)",
+      ".write": "auth != null && auth.token.email === 'tibinho1988@gmail.com'",
+      "messages": {
+        "$roomId": {
+          ".indexOn": ["timestamp"],
+          "$messageId": {
+            ".write": "auth != null && root.child('allowedUsers').child(auth.uid).val() === true && ((!data.exists() && newData.child('senderUid').val() === auth.uid) || (!newData.exists() && data.child('senderUid').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['senderUid', 'senderName', 'text', 'timestamp']) && newData.child('text').isString() && newData.child('text').val().length <= 2000"
+          }
+        }
+      }
+    }
+  }
+}
