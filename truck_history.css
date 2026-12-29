@@ -1,0 +1,105 @@
+.tf-history-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 126px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #162b4d 0%, #0a1528 100%);
+    border: 1.5px solid rgba(125, 211, 252, 0.45);
+    box-shadow:
+        0 8px 22px rgba(2, 8, 20, 0.55),
+        inset 0 1px 0 rgba(224, 242, 254, 0.14);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-history-card:hover {
+    border-color: rgba(186, 230, 253, 0.9);
+    box-shadow:
+        0 0 18px rgba(56, 189, 248, 0.38),
+        inset 0 1px 0 rgba(224, 242, 254, 0.22);
+}
+
+.tf-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tf-history-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tf-history-title {
+    margin: 0;
+    color: #f3f9ff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
+.tf-history-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #a7e3d0;
+    color: #06281e;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.tf-history-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tf-history-clear-btn {
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    background: linear-gradient(180deg, #785512 0%, #4d3509 100%);
+    color: #fef3c7;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-history-clear-btn:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+}
+
+.tf-history-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid rgba(110, 231, 183, 0.75);
+    background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-history-view-btn:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.75);
+}
+
+.tf-history-body {
+    flex: 1;
+    min-height: 52px;
+    border-radius: 8px;
+    overflow: auto;
+}

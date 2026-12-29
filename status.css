@@ -1,0 +1,73 @@
+.status-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 54px;
+    padding: 12px 20px;
+    margin: 14px 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #1b3863 0%, #0d1d36 100%);
+    border: 1.5px solid rgba(125, 211, 252, 0.55);
+    box-shadow:
+        0 8px 22px rgba(2, 8, 20, 0.55),
+        inset 0 1px 0 rgba(224, 242, 254, 0.18);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.status-banner:hover {
+    border-color: rgba(186, 230, 253, 0.95);
+    box-shadow:
+        0 0 18px rgba(56, 189, 248, 0.45),
+        inset 0 1px 0 rgba(224, 242, 254, 0.25);
+}
+
+.status-message-label {
+    flex: 1;
+    min-width: 0;
+    color: #f3f9ff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: default;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.status-banner.is-expanded .status-message-label {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+.status-banner.is-info .status-message-label { color: #e0f2fe; }
+.status-banner.is-ok .status-message-label   { color: #86efac; }
+.status-banner.is-warn .status-message-label { color: #fde047; }
+.status-banner.is-err .status-message-label  { color: #fca5a5; }
+
+.status-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid rgba(186, 230, 253, 0.85);
+    background: linear-gradient(180deg, #29b6f6 0%, #0284c7 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.status-view-btn:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 0 18px rgba(125, 211, 252, 0.85);
+}
+
+.status-view-btn.is-active {
+    background: linear-gradient(180deg, #0369a1 0%, #0c4a6e 100%);
+}

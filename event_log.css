@@ -1,0 +1,122 @@
+.tf-eventlog-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 126px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #162b4d 0%, #0a1528 100%);
+    border: 1.5px solid rgba(125, 211, 252, 0.45);
+    box-shadow:
+        0 8px 22px rgba(2, 8, 20, 0.55),
+        inset 0 1px 0 rgba(224, 242, 254, 0.14);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-eventlog-card:hover {
+    border-color: rgba(186, 230, 253, 0.9);
+    box-shadow:
+        0 0 18px rgba(56, 189, 248, 0.38),
+        inset 0 1px 0 rgba(224, 242, 254, 0.22);
+}
+
+.tf-eventlog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tf-eventlog-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tf-eventlog-title {
+    margin: 0;
+    color: #f3f9ff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
+.tf-eventlog-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #bfdbfe;
+    color: #0c274a;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.tf-eventlog-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tf-eventlog-download-btn {
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid rgba(147, 197, 253, 0.55);
+    background: linear-gradient(180deg, #1e3a5f 0%, #10243d 100%);
+    color: #e0f2fe;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-eventlog-download-btn:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+.tf-eventlog-clear-btn {
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    background: linear-gradient(180deg, #785512 0%, #4d3509 100%);
+    color: #fef3c7;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-eventlog-clear-btn:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+}
+
+.tf-eventlog-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid rgba(110, 231, 183, 0.75);
+    background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-eventlog-view-btn:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.75);
+}
+
+.tf-eventlog-body {
+    flex: 1;
+    min-height: 52px;
+    border-radius: 8px;
+    overflow: auto;
+}

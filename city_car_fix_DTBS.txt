@@ -1,0 +1,8 @@
+RowID;RampID;Ramp;RampState;RouteName;RouteType;TruckID;TruckType;Flow;Date;Time;Comment
+1;;X04;Occupied;CITY-Belfold;CITY-Export;SKE627;CITY-Kamion;CITY-Load;;;CITY FIX!
+2;;D04;Occupied;CITY-Belfold;CITY-Export;MLV212;CITY-Kamion;CITY-Load;;;CITY FIX!
+3;;X14;Occupied;CITY-Belfold;CITY-Export;AALO356;CITY-Kamion;CITY-Load;;;CITY FIX!
+4;;X15;Occupied;CITY-Belfold;CITY-Export;AIIY471;CITY-Kamion;CITY-Load;;;CITY FIX!
+5;;X22;Occupied;CITY-Belfold;CITY-Export;SXC773;CITY-Kamion;CITY-Load;;;CITY FIX!
+6;;D23;Occupied;CITY-Belfold;CITY-Export;SOF204;CITY-Kamion;CITY-Load;;;CITY FIX!
+7;;D25;Occupied;CITY-Belfold;CITY-Export;RPH737;CITY-Kamion;CITY-Load;;;CITY FIX!

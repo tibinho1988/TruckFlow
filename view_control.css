@@ -1,0 +1,20 @@
+.tf-view-expanded {
+    position: fixed !important;
+    inset: 14px !important;
+    z-index: 8500 !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: auto !important;
+    box-shadow: 0 0 36px rgba(56, 189, 248, 0.55) !important;
+}
+
+body.tf-view-lock {
+    overflow: hidden;
+}
+
+.tf-view-btn-label {
+    pointer-events: none;
+}

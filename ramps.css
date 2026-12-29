@@ -1,0 +1,84 @@
+.tf-ramps-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+    align-items: stretch;
+}
+
+
+.tf-ramp-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    min-height: 150px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #162b4d 0%, #0a1528 100%);
+    border: 1.5px solid rgba(125, 211, 252, 0.45);
+    box-shadow:
+        0 8px 22px rgba(2, 8, 20, 0.55),
+        inset 0 1px 0 rgba(224, 242, 254, 0.14);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-ramp-tile:hover {
+    border-color: rgba(186, 230, 253, 0.9);
+    box-shadow:
+        0 0 18px rgba(56, 189, 248, 0.38),
+        inset 0 1px 0 rgba(224, 242, 254, 0.22);
+}
+
+.tf-ramp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tf-ramp-title {
+    margin: 0;
+    color: #f3f9ff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tf-ramp-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid rgba(186, 230, 253, 0.85);
+    background: linear-gradient(180deg, #29b6f6 0%, #0284c7 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-ramp-view-btn:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 0 18px rgba(125, 211, 252, 0.85);
+}
+
+.tf-ramp-body {
+    flex: 1;
+    min-height: 78px;
+    border-radius: 8px;
+    overflow: auto;
+}
+
+@media (max-width: 1100px) {
+    .tf-ramps-wrap {
+        grid-template-columns: 1fr;
+    }
+}
